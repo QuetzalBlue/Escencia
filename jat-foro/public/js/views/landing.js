@@ -58,7 +58,7 @@ function renderLogin(panel, onAuth) {
     </form>`,
   );
   const form = $('#login-form', panel);
-  form.elements.email.focus();
+  form.elements.email.focus({ preventScroll: true });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('[type=submit]');
@@ -94,7 +94,7 @@ function renderCodeStep(panel, prefill, onAuth) {
   );
   const form = $('#code-form', panel);
   const input = form.elements.code;
-  input.focus();
+  input.focus({ preventScroll: true });
   const submit = async () => {
     const err = $('#code-error', panel);
     mount(err, '');

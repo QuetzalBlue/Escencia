@@ -13,9 +13,11 @@
     "create-admin": "node scripts/create-admin.js",
     "seed:demo": "node scripts/seed-demo.js",
     "build:brand": "node scripts/build-brand.js",
+    "build:demo": "node scripts/build-demo.js",
     "test": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "playwright test",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e && npm run test:demo",
+    "test:demo": "playwright test -c playwright.demo.config.js"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.0",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
+    "esbuild": "^0.25.12",
     "opentype.js": "^2.0.0"
   }
 }

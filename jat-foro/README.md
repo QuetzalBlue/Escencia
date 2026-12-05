@@ -30,6 +30,19 @@ Cuentas demo (solo para pruebas locales; contraseña `demo-jat-2027`):
 
 Para probar el registro usa el código `DEMO-2027` o el enlace `http://localhost:3000/#/registro/DEMO-2027`.
 
+## Demo sin servidor (para compartir con un enlace)
+
+```bash
+npm run build:demo   # genera dist-demo/
+```
+
+`dist-demo/` es una página estática que se puede subir a cualquier hosting estático (GitHub Pages, Netlify…):
+
+- **Misma interfaz:** usa la del foro real, con una API simulada en el navegador (`demo/mock-api.js`). Tiene los mismos endpoints, validaciones y mensajes que el servidor.
+- **Datos de ejemplo:** son los mismos de `npm run seed:demo` (`scripts/demo-content.js`). Viven solo en la pestaña y se borran al recargar.
+- **Accesos rápidos:** botones "Entrar como estudiante" y "Entrar como equipo JAT", y un aviso fijo de que es una demo.
+- **Para mostrar, no para operar:** no hay servidor ni base de datos, así que nadie más ve lo que publicas ahí. Para usar el foro de verdad, sigue "Puesta en producción".
+
 ## Puesta en producción
 
 1. Usa un servidor con **disco persistente** (Render, Railway, Fly.io o un VPS). La base de datos y las fotos viven en `JAT_DATA_DIR`.
@@ -131,6 +144,7 @@ En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 ```bash
 npm test            # API, reglas de acceso, privacidad de fotos, moderación, contraste WCAG (33 pruebas)
 npm run test:e2e    # flujo completo en Chromium, escritorio y móvil (18 pruebas)
+npm run test:demo   # la demo estática: accesos rápidos, publicar, moderar, registro (10 pruebas)
 ```
 
 El flujo de navegador cubre todo el recorrido:
@@ -154,7 +168,9 @@ Si tu Chromium está en otra ruta: `PW_CHROMIUM_PATH=/ruta/chrome npm run test:e
 jat-foro/
   src/              servidor (Express): app.js, db.js, auth.js, images.js, codes.js, routes/
   public/           interfaz: index.html, css/ (tokens + componentes), js/ (vistas), brand/
-  scripts/          create-admin, seed-demo, build-brand
+  scripts/          create-admin, seed-demo, build-brand, build-demo, demo-content (datos de ejemplo)
+  demo/             API simulada y accesos rápidos de la demo estática
   tests/unit/       pruebas de API y marca (node:test)
   tests/e2e/        pruebas de navegador (Playwright)
+  tests/demo/       pruebas de la demo estática
 ```
