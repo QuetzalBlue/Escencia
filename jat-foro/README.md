@@ -43,6 +43,21 @@ npm run build:demo   # genera dist-demo/
 - **Accesos rápidos:** botones "Entrar como estudiante" y "Entrar como equipo JAT", y un aviso fijo de que es una demo.
 - **Para mostrar, no para operar:** no hay servidor ni base de datos, así que nadie más ve lo que publicas ahí. Para usar el foro de verdad, sigue "Puesta en producción".
 
+### Publicarla en GitHub Pages
+
+La demo vive en la rama `gh-pages` y queda en `https://<organización>.github.io/<repo>/`.
+
+1. En GitHub: **Settings → Pages → Build and deployment**. Elige "Deploy from a branch", rama `gh-pages`, carpeta `/ (root)`.
+2. Para actualizarla después de cambiar el foro:
+
+   ```bash
+   npm run build:demo
+   cd dist-demo && git init -q && git checkout -q -b gh-pages && git add -A \
+     && git commit -qm "Demo" && git push -f "$(git -C .. remote get-url origin)" gh-pages
+   ```
+
+En una organización con plan gratuito, GitHub Pages solo funciona si el repositorio es público.
+
 ## Puesta en producción
 
 1. Usa un servidor con **disco persistente** (Render, Railway, Fly.io o un VPS). La base de datos y las fotos viven en `JAT_DATA_DIR`.

@@ -76,8 +76,9 @@ let html = read(pub('index.html'))
 if (/(href|src)="\//.test(html)) throw new Error('Quedó una ruta absoluta en el HTML de la demo.');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
-// 4) Logo e isotipo.
+// 4) Logo e isotipo. .nojekyll: GitHub Pages sirve los archivos tal cual, sin procesarlos.
 fs.copyFileSync(pub('favicon.svg'), path.join(out, 'favicon.svg'));
+fs.writeFileSync(path.join(out, '.nojekyll'), '');
 for (const f of fs.readdirSync(pub('brand')).filter((f) => f.endsWith('.svg'))) {
   fs.copyFileSync(pub('brand', f), path.join(out, 'brand', f));
 }
