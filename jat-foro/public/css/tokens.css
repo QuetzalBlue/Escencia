@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Jóvenes Atiempo (JAT) — tokens de diseño
+   Única fuente de verdad para color, tipografía, espaciado y sombras.
+   Los componentes (app.css) solo usan estas variables: nunca colores sueltos.
+
+   Paleta base (extraída del logo):
+     navy   #0D2637  texto principal y encabezados
+     purple #7B4CA7  acento principal (botones, estados activos)
+     blue   #77BFE4  acento secundario (fondos, chips, decoración)
+
+   Escalas 50–950: mismo número = misma luminancia en los tres colores, así
+   el contraste es predecible:
+     · pasos 600 o más oscuros → aptos como TEXTO sobre blanco (≥ 6:1, WCAG AA)
+     · pasos 300 o más claros  → aptos como FONDO con texto navy (≥ 7.6:1)
+     · paso 500                → solo texto grande o íconos (≈ 4.2:1)
+   Cada color de marca vive en el paso que le corresponde por luminancia:
+     navy = 900, purple = 600, blue = 300.
+   Opacidades: sufijo -a10 / -a20 / -a50 (no confundir con el paso 50).
+   ========================================================================== */
+
+/* ---- Tipografía: Poppins (geométrica), servida localmente ---- */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 300; font-display: swap; src: url('/fonts/poppins-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/poppins-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  /* ---- Marca ---- */
+  --jat-navy: #0D2637;
+  --jat-purple: #7B4CA7;
+  --jat-blue: #77BFE4;
+
+  /* ---- Escalas ---- */
+  --jat-navy-25: #F7FBFF;
+  --jat-navy-50: #EEF7FF;
+  --jat-navy-100: #E2EEF6;
+  --jat-navy-200: #CFDBE5;
+  --jat-navy-300: #AFBEC9;
+  --jat-navy-400: #8A9CA9;
+  --jat-navy-500: #6B7E8D;
+  --jat-navy-600: #506474;
+  --jat-navy-700: #3A5060;
+  --jat-navy-800: #283F4F;
+  --jat-navy-900: #0D2637; /* = --jat-navy */
+  --jat-navy-950: #031929;
+
+  --jat-purple-50: #F8F4FF;
+  --jat-purple-100: #F1EAFB;
+  --jat-purple-200: #E2D5F1;
+  --jat-purple-300: #C8B4E0;
+  --jat-purple-400: #AB8DCB;
+  --jat-purple-500: #916BB9;
+  --jat-purple-600: #7B4CA7; /* = --jat-purple */
+  --jat-purple-700: #65388C;
+  --jat-purple-800: #512775;
+  --jat-purple-900: #360D55;
+  --jat-purple-950: #290045;
+
+  --jat-blue-50: #EAF8FF;
+  --jat-blue-100: #D7F1FE;
+  --jat-blue-200: #ADE1FE;
+  --jat-blue-300: #77BFE4; /* = --jat-blue */
+  --jat-blue-400: #44A3D0;
+  --jat-blue-500: #2184AF;
+  --jat-blue-600: #10698D;
+  --jat-blue-700: #015472;
+  --jat-blue-800: #004159;
+  --jat-blue-900: #012838;
+  --jat-blue-950: #001B27;
+
+  /* ---- Opacidades ---- */
+  --jat-navy-a10: rgb(13 38 55 / 0.1);
+  --jat-navy-a20: rgb(13 38 55 / 0.2);
+  --jat-navy-a50: rgb(13 38 55 / 0.5);
+  --jat-purple-a10: rgb(123 76 167 / 0.1);
+  --jat-purple-a20: rgb(123 76 167 / 0.2);
+  --jat-purple-a50: rgb(123 76 167 / 0.5);
+  --jat-blue-a10: rgb(119 191 228 / 0.1);
+  --jat-blue-a20: rgb(119 191 228 / 0.2);
+  --jat-blue-a50: rgb(119 191 228 / 0.5);
+
+  /* ---- Degradados de marca (morado → azul cielo, como el wordmark "atiempo") ---- */
+  --jat-gradient: linear-gradient(90deg, var(--jat-purple) 0%, var(--jat-blue) 100%);
+  --jat-gradient-diagonal: linear-gradient(135deg, var(--jat-purple) 0%, var(--jat-blue) 100%);
+  --jat-gradient-soft: linear-gradient(135deg, var(--jat-purple-100) 0%, var(--jat-blue-100) 100%);
+  --jat-gradient-night: linear-gradient(135deg, var(--jat-navy-900) 0%, var(--jat-purple-900) 100%);
+  /* Nota: ningún color de texto pasa AA sobre TODO el degradado (blanco falla en el
+     extremo azul y navy en el morado). Úsalo como decoración, no como fondo de texto. */
+
+  /* ---- Semánticos: usar ESTOS en componentes ---- */
+  --color-bg: var(--jat-navy-25);
+  --color-surface: #FFFFFF;
+  --color-surface-muted: var(--jat-navy-50);
+  --color-text: var(--jat-navy-900);
+  --color-heading: var(--jat-navy-900);
+  --color-text-muted: var(--jat-navy-600);
+  --color-border: var(--jat-navy-100);
+  --color-border-strong: var(--jat-navy-500); /* bordes de campos: ≥ 3:1 */
+
+  --color-accent: var(--jat-purple-600);
+  --color-accent-hover: var(--jat-purple-700);
+  --color-accent-active: var(--jat-purple-800);
+  --color-on-accent: #FFFFFF;
+  --color-accent-soft: var(--jat-purple-100);
+  --color-on-accent-soft: var(--jat-purple-800);
+
+  --color-accent-2: var(--jat-blue-300);
+  --color-accent-2-hover: var(--jat-blue-200);
+  --color-on-accent-2: var(--jat-navy-900);
+  --color-accent-2-soft: var(--jat-blue-100);
+  --color-on-accent-2-soft: var(--jat-blue-800);
+
+  --color-link: var(--jat-blue-700);
+  --color-link-hover: var(--jat-purple-700);
+  --color-focus: var(--jat-purple-600);
+
+  --color-inverse-bg: var(--jat-navy-900);
+  --color-inverse-text: #FFFFFF;
+  --color-inverse-muted: var(--jat-navy-200);
+  --color-inverse-accent: var(--jat-blue-300);
+
+  /* Funcionales (fuera de la marca, solo para estados) */
+  --color-danger: #B42318;
+  --color-danger-hover: #912018;
+  --color-on-danger: #FFFFFF;
+  --color-danger-soft: #FEF3F2;
+  --color-success: #067647;
+  --color-success-soft: #ECFDF3;
+  --color-warning-soft: #FFFAEB;
+  --color-on-warning-soft: #93370D;
+
+  /* Categorías del foro */
+  --cat-proyecto-bg: var(--jat-purple-100);
+  --cat-proyecto-fg: var(--jat-purple-800);
+  --cat-emprendimiento-bg: var(--jat-blue-100);
+  --cat-emprendimiento-fg: var(--jat-blue-800);
+  --cat-voluntariado-bg: var(--jat-navy-100);
+  --cat-voluntariado-fg: var(--jat-navy-900);
+  --cat-vacante-bg: var(--jat-purple-800);
+  --cat-vacante-fg: #FFFFFF;
+  --cat-social-bg: var(--jat-blue-200);
+  --cat-social-fg: var(--jat-navy-900);
+
+  /* ---- Tipografía ---- */
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+
+  /* ---- Espaciado, radios, sombras ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px var(--jat-navy-a10);
+  --shadow-md: 0 4px 14px rgb(13 38 55 / 0.08), 0 1px 3px var(--jat-navy-a10);
+  --shadow-lg: 0 16px 40px rgb(13 38 55 / 0.14);
+  --focus-ring: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-focus);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

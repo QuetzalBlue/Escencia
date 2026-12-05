@@ -1,0 +1,32 @@
+{
+  "name": "jat-foro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Foro de Jóvenes Atiempo para estudiantes de preparatoria y universidad",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "create-admin": "node scripts/create-admin.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "build:brand": "node scripts/build-brand.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "opentype.js": "^2.0.0"
+  }
+}
