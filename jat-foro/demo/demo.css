@@ -1,6 +1,12 @@
 /* ---------- Solo en la demo estática ---------- */
 :root { color-scheme: light; }
 .demo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-4); background: var(--color-inverse-bg); color: var(--color-inverse-text); font-size: var(--text-xs); line-height: 1.4; text-align: center; }
+.demo-short { display: none; }
+@media (max-width: 600px) {
+  .demo-banner { flex-wrap: nowrap; padding: 6px var(--space-3); }
+  .demo-long { display: none; }
+  .demo-short { display: inline; }
+}
 .demo-banner strong { padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--color-inverse-accent); color: var(--color-text); font-weight: var(--weight-semibold); }
 .demo-quick { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); padding: var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-accent-2-soft); }
 .demo-quick-title { margin: 0; font-weight: var(--weight-semibold); color: var(--color-heading); }

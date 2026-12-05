@@ -37,7 +37,7 @@ async function quickLogin(email) {
   if (!form) return;
   form.elements.email.value = email;
   form.elements.password.value = DEMO_PASSWORD;
-  form.requestSubmit();
+  form.querySelector('[type=submit]').click(); // requestSubmit no existe en iOS 15
 }
 
 // La pantalla de acceso se vuelve a dibujar en cada ruta: se agrega la tarjeta cuando aparece.

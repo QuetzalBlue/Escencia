@@ -183,3 +183,30 @@ test('las pantallas principales no se desbordan a lo ancho', async ({ page }) =>
     expect(sw, `${hash} se desborda`).toBeLessThanOrEqual(cw);
   }
 });
+
+test('en celular: accesos a la vista, botones de 44 px e ícono para la pantalla de inicio', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'solo en el proyecto de celular');
+  await page.setViewportSize({ width: 375, height: 667 }); // el celular más chico que seguimos (iPhone SE)
+  await page.goto('/');
+  const quick = page.getByRole('button', { name: 'Entrar como estudiante' });
+  const box = await quick.boundingBox();
+  expect(box.y + box.height, 'el acceso rápido se ve sin desplazarse').toBeLessThanOrEqual(667);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+
+  // Ícono y manifiesto con rutas relativas: funcionan también dentro de /foro-jat/ en GitHub Pages.
+  const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
+  const manifest = await (await page.request.get(manifestUrl)).json();
+  expect(manifest.start_url).toBe('./');
+  for (const icon of manifest.icons) expect((await page.request.get(new URL(icon.src, manifestUrl).href)).ok(), icon.src).toBe(true);
+  const touchIcon = await page.locator('link[rel="apple-touch-icon"]').evaluate((l) => l.href);
+  expect((await page.request.get(touchIcon)).ok()).toBe(true);
+
+  await quickLogin(page, 'Entrar como estudiante');
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('.topbar a, .topbar summary, .chip, .bottomnav a, .post-card .action, .post-card .btn')]
+      .map((el) => [el.getAttribute('aria-label') || el.textContent.trim(), el.getBoundingClientRect()])
+      .filter(([, r]) => r.width > 0 && r.height < 44)
+      .map(([name, r]) => `${name} (${Math.round(r.height)} px)`),
+  );
+  expect(small, 'botones más bajos que 44 px').toEqual([]);
+});

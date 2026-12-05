@@ -131,6 +131,6 @@ export async function postView(main, { params, me, navigate }) {
     }
   });
   form?.elements.body.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.querySelector('[type=submit]').click();
   });
 }

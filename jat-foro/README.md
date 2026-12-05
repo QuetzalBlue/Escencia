@@ -41,6 +41,7 @@ npm run build:demo   # genera dist-demo/
 - **Misma interfaz:** usa la del foro real, con una API simulada en el navegador (`demo/mock-api.js`). Tiene los mismos endpoints, validaciones y mensajes que el servidor.
 - **Datos de ejemplo:** son los mismos de `npm run seed:demo` (`scripts/demo-content.js`). Viven solo en la pestaña y se borran al recargar.
 - **Accesos rápidos:** botones "Entrar como estudiante" y "Entrar como equipo JAT", y un aviso fijo de que es una demo.
+- **Hecha para celular:** los botones miden al menos 44 px y los accesos rápidos se ven sin desplazarse, aun en un iPhone SE. También se puede agregar a la pantalla de inicio con su ícono.
 - **Para mostrar, no para operar:** no hay servidor ni base de datos, así que nadie más ve lo que publicas ahí. Para usar el foro de verdad, sigue "Puesta en producción".
 
 ### Publicarla en GitHub Pages
@@ -51,12 +52,13 @@ La demo vive en la rama `gh-pages` y queda en `https://<organización>.github.io
 2. Para actualizarla después de cambiar el foro:
 
    ```bash
-   npm run build:demo
+   npm run build:pages   # = build:demo con la dirección pública, para la vista previa al compartir el link
    cd dist-demo && git init -q && git checkout -q -b gh-pages && git add -A \
      && git commit -qm "Demo" && git push -f "$(git -C .. remote get-url origin)" gh-pages
    ```
 
 En una organización con plan gratuito, GitHub Pages solo funciona si el repositorio es público.
+Si publicas en otra dirección, cambia `--base-url` en el script `build:pages` de `package.json`.
 
 ## Puesta en producción
 
