@@ -21,7 +21,7 @@ const appJsDir = `${path.sep}public${path.sep}js${path.sep}`;
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'brand'), { recursive: true });
 
-// 1) JavaScript: la app real en un solo archivo clásico (sin módulos), con la API simulada.
+// 1) JavaScript: la app real y Bootstrap en un solo archivo clásico (sin módulos), con la API simulada.
 const demoPlugin = {
   name: 'jat-demo',
   setup(build) {
@@ -52,21 +52,16 @@ await esbuild.build({
   logLevel: 'warning',
 });
 
-// 2) CSS: tokens + componentes + estilos de la demo, con Poppins incrustada (sin peticiones de fuentes).
+// 2) CSS: el tema Bootstrap JAT ya compilado + estilos de la demo, con Poppins incrustada (sin peticiones de fuentes).
 const fontsDir = path.join(root, 'node_modules', '@fontsource', 'poppins', 'files');
-const [tokensCss, appCss, demoCss] = [pub('css', 'tokens.css'), pub('css', 'app.css'), path.join(root, 'demo', 'demo.css')].map(read);
-// Solo se incrustan los pesos de Poppins que algún componente usa (cada uno pesa ~10 KB).
-const usedWeight = (w) => {
-  const token = tokensCss.match(new RegExp(`(--weight-[\\w-]+):\\s*${w};`))?.[1];
-  return (token && (appCss + demoCss).includes(`var(${token})`)) || new RegExp(`font-weight:\\s*${w}\\b`).test(appCss + demoCss);
-};
-const css = [tokensCss.replace(/^@font-face \{[^}]*font-weight: (\d+);[^}]*\}\n/gm, (face, w) => (usedWeight(w) ? face : '')), appCss, demoCss]
+const css = [pub('css', 'jat.css'), path.join(root, 'demo', 'demo.css')]
+  .map(read)
   .join('\n')
-  .replace(/url\('\/fonts\/([\w-]+\.woff2)'\)/g, (_, file) => {
+  .replace(/url\((["']?)\/fonts\/([\w-]+\.woff2)\1\)/g, (_, _q, file) => {
     const b64 = fs.readFileSync(path.join(fontsDir, file)).toString('base64');
     return `url(data:font/woff2;base64,${b64})`;
   })
-  .replaceAll("url('/brand/", "url('brand/");
+  .replace(/url\((["']?)\/brand\//g, 'url($1brand/');
 if (/url\(['"]?\//.test(css)) throw new Error('Quedó una URL absoluta en el CSS de la demo.');
 fs.writeFileSync(path.join(out, 'app.css'), css);
 
@@ -95,12 +90,13 @@ let html = read(pub('index.html'))
   <meta property="og:description"`
       : '<meta property="og:description"',
   )
-  .replace(/<link rel="stylesheet" href="\/css\/tokens.css">\n\s*<link rel="stylesheet" href="\/css\/app.css">/, '<link rel="stylesheet" href="app.css">')
+  .replace('<link rel="stylesheet" href="/css/jat.css">', '<link rel="stylesheet" href="app.css">')
+  .replace(/^.*\/vendor\/bootstrap\.bundle\.min\.js.*\n/m, '') // en la demo, Bootstrap va dentro de app.js
   .replace('<script type="module" src="/js/app.js"></script>', '<script src="app.js" defer></script>')
   .replace(
-    '<header class="topbar"',
+    '<header class="navbar',
     `<div class="demo-banner" role="note"><strong>Demo</strong><span class="demo-long">Todo vive solo en esta pestaña y se borra al recargar. No uses datos ni contraseñas reales.</span><span class="demo-short">Se borra al recargar. No uses datos reales.</span></div>
-  <header class="topbar"`,
+  <header class="navbar`,
   );
 if (/(href|src)="\//.test(html)) throw new Error('Quedó una ruta absoluta en el HTML de la demo.');
 fs.writeFileSync(path.join(out, 'index.html'), html);

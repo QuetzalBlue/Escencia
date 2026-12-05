@@ -11,26 +11,30 @@ export function landingView(main, { mode = 'login', code = '', onAuth }) {
   document.title = mode === 'register' ? 'Crear cuenta · Jóvenes Atiempo' : 'Entrar · Jóvenes Atiempo';
   mount(
     main,
-    html`<div class="landing">
-      <section class="landing-hero" aria-labelledby="hero-title">
-        <img class="deco" src="/brand/jat-isotipo-claro.svg" alt="">
-        <div class="landing-hero-inner">
-          <img class="logo" src="/brand/jat-logo-claro.svg" alt="Jóvenes Atiempo" width="300" height="44">
-          <span class="eyebrow">Foro de la comunidad</span>
-          <h1 id="hero-title">Comparte el impacto que generas en <em>tu comunidad</em></h1>
-          <p>Un espacio para estudiantes de preparatoria y universidad: muestra tus proyectos, emprendimientos y voluntariados, encuentra vacantes y conecta con jóvenes que también están transformando su entorno.</p>
-          <ul class="landing-cats" aria-label="Temas del foro">${CATEGORIES.map((c) => html`<li>${catBadge(c.id)}</li>`)}</ul>
-        </div>
-      </section>
-      <section class="landing-side">
-        <div class="card auth-card">
-          <nav class="tabs" aria-label="Acceso">
-            <a href="#/entrar" aria-current="${mode === 'login' ? 'page' : 'false'}">Entrar</a>
-            <a href="#/registro${code ? `/${encodeURIComponent(code)}` : ''}" aria-current="${mode === 'register' ? 'page' : 'false'}">Tengo un código</a>
-          </nav>
-          <div id="auth-panel"></div>
-        </div>
-      </section>
+    html`<div class="landing container-fluid">
+      <div class="row min-vh-100">
+        <section class="landing-hero col-lg-6 d-flex align-items-center px-4 py-4 p-lg-5" aria-labelledby="hero-title">
+          <img class="deco" src="/brand/jat-isotipo-claro.svg" alt="">
+          <div class="hero-inner position-relative mx-auto">
+            <img class="logo d-block mb-4 mb-lg-5" src="/brand/jat-logo-claro.svg" alt="Jóvenes Atiempo" width="300" height="44">
+            <span class="eyebrow mb-2">Foro de la comunidad</span>
+            <h1 id="hero-title" class="mb-3">Comparte el impacto que generas en <em>tu comunidad</em></h1>
+            <p class="mb-4">Un espacio para estudiantes de preparatoria y universidad: muestra tus proyectos, emprendimientos y voluntariados, encuentra vacantes y conecta con jóvenes que también están transformando su entorno.</p>
+            <ul class="landing-cats list-unstyled d-flex flex-wrap gap-2 mb-0" aria-label="Temas del foro">${CATEGORIES.map((c) => html`<li>${catBadge(c.id)}</li>`)}</ul>
+          </div>
+        </section>
+        <section class="col-lg-6 d-flex align-items-center justify-content-center px-3 py-3 py-sm-4 p-lg-5">
+          <div class="card auth-card shadow border-0 rounded-4 w-100">
+            <div class="card-body p-3 p-sm-4 p-md-5">
+              <nav class="nav nav-fill auth-tabs mb-3 mb-sm-4" aria-label="Acceso">
+                <a class="nav-link" href="#/entrar" aria-current="${mode === 'login' ? 'page' : 'false'}">Entrar</a>
+                <a class="nav-link" href="#/registro${code ? `/${encodeURIComponent(code)}` : ''}" aria-current="${mode === 'register' ? 'page' : 'false'}">Tengo un código</a>
+              </nav>
+              <div id="auth-panel"></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>`,
   );
   const panel = $('#auth-panel', main);
@@ -41,20 +45,20 @@ export function landingView(main, { mode = 'login', code = '', onAuth }) {
 function renderLogin(panel, onAuth) {
   mount(
     panel,
-    html`<h2>Hola de nuevo</h2>
-    <p class="muted">Entra con el correo con el que te registraste.</p>
-    <form class="form" id="login-form" novalidate>
+    html`<h2 class="h4">Hola de nuevo</h2>
+    <p class="text-body-secondary">Entra con el correo con el que te registraste.</p>
+    <form id="login-form" novalidate>
       <div id="login-error"></div>
-      <div class="field">
-        <label for="login-email">Correo</label>
-        <input class="input" id="login-email" name="email" type="email" autocomplete="email" required>
+      <div class="mb-3">
+        <label class="form-label" for="login-email">Correo</label>
+        <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" required>
       </div>
-      <div class="field">
-        <label for="login-password">Contraseña</label>
-        <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <div class="mb-4">
+        <label class="form-label" for="login-password">Contraseña</label>
+        <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" required>
       </div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit">Entrar</button>
-      <p class="muted">¿Aún no tienes cuenta? Pide un código de acceso a tu escuela o a tu coordinador de Jóvenes Atiempo y <a href="#/registro">regístrate aquí</a>.</p>
+      <button class="btn btn-primary btn-lg w-100 mb-3" type="submit">Entrar</button>
+      <p class="small text-body-secondary mb-0">¿Aún no tienes cuenta? Pide un código de acceso a tu escuela o a tu coordinador de Jóvenes Atiempo y <a href="#/registro">regístrate aquí</a>.</p>
     </form>`,
   );
   const form = $('#login-form', panel);
@@ -80,16 +84,16 @@ function renderLogin(panel, onAuth) {
 function renderCodeStep(panel, prefill, onAuth) {
   mount(
     panel,
-    html`<div class="steps" aria-hidden="true"><span class="on"></span><span></span></div>
-    <h2>Únete al foro</h2>
-    <p class="muted">El acceso es por invitación. Escribe el código que te compartió tu escuela o tu coordinador.</p>
-    <form class="form" id="code-form" novalidate>
+    html`<div class="steps mb-3" aria-hidden="true"><span class="on"></span><span></span></div>
+    <h2 class="h4">Únete al foro</h2>
+    <p class="text-body-secondary">El acceso es por invitación. Escribe el código que te compartió tu escuela o tu coordinador.</p>
+    <form id="code-form" novalidate>
       <div id="code-error"></div>
-      <div class="field">
-        <label for="code">Código de acceso</label>
-        <input class="input input-code" id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JAT-XXXX-XXXX" value="${prefill}" required>
+      <div class="mb-4">
+        <label class="form-label" for="code">Código de acceso</label>
+        <input class="form-control form-control-lg form-control-code" id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JAT-XXXX-XXXX" value="${prefill}" required>
       </div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit">Continuar</button>
+      <button class="btn btn-primary btn-lg w-100" type="submit">Continuar</button>
     </form>`,
   );
   const form = $('#code-form', panel);
@@ -120,43 +124,46 @@ function renderCodeStep(panel, prefill, onAuth) {
 function renderRegister(panel, codeInfo, onAuth) {
   mount(
     panel,
-    html`<div class="steps" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
-    <h2>Crea tu perfil</h2>
-    <div class="code-ok">${icon('check')}<span>Código <code>${codeInfo.code}</code>${codeInfo.label ? html` · ${codeInfo.label}` : ''}</span>
-      <button type="button" class="btn btn-ghost btn-sm" id="change-code">Cambiar</button></div>
-    <form class="form" id="register-form" novalidate>
+    html`<div class="steps mb-3" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
+    <h2 class="h4">Crea tu perfil</h2>
+    <div class="alert alert-success code-ok py-2 align-items-center">${icon('check')}<span class="flex-grow-1">Código <code class="code-text text-success-emphasis">${codeInfo.code}</code>${codeInfo.label ? html` · ${codeInfo.label}` : ''}</span>
+      <button type="button" class="btn btn-link btn-sm p-0 fw-semibold" id="change-code">Cambiar</button></div>
+    <form id="register-form" novalidate>
       <div id="register-error"></div>
-      <div class="field">
-        <label for="r-name">Nombre completo</label>
-        <input class="input" id="r-name" name="name" autocomplete="name" maxlength="80" required>
+      <div class="mb-3">
+        <label class="form-label" for="r-name">Nombre completo</label>
+        <input class="form-control" id="r-name" name="name" autocomplete="name" maxlength="80" required>
       </div>
-      <fieldset class="field">
-        <legend class="label">¿Qué estudias?</legend>
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6">¿Qué estudias?</legend>
         <div class="segmented">
-          <label><input type="radio" name="level" value="prepa" required><span>Preparatoria</span></label>
-          <label><input type="radio" name="level" value="universidad"><span>Universidad</span></label>
+          <div class="choice"><input class="btn-check" type="radio" name="level" id="lv-prepa" value="prepa" required><label class="btn btn-outline-secondary" for="lv-prepa">Preparatoria</label></div>
+          <div class="choice"><input class="btn-check" type="radio" name="level" id="lv-uni" value="universidad"><label class="btn btn-outline-secondary" for="lv-uni">Universidad</label></div>
         </div>
       </fieldset>
-      <div class="field">
-        <label for="r-school">Escuela</label>
-        <input class="input" id="r-school" name="school" autocomplete="organization" maxlength="120" placeholder="Ej. CBTIS 128, UANL, Prepa 9…" required>
+      <div class="mb-3">
+        <label class="form-label" for="r-school">Escuela</label>
+        <input class="form-control" id="r-school" name="school" autocomplete="organization" maxlength="120" placeholder="Ej. CBTIS 128, UANL, Prepa 9…" required>
       </div>
-      <div class="field">
-        <label for="r-city">Ciudad <span class="optional">(opcional)</span></label>
-        <input class="input" id="r-city" name="city" autocomplete="address-level2" maxlength="80">
+      <div class="mb-3">
+        <label class="form-label" for="r-city">Ciudad <span class="optional">(opcional)</span></label>
+        <input class="form-control" id="r-city" name="city" autocomplete="address-level2" maxlength="80">
       </div>
-      <div class="field">
-        <label for="r-email">Correo</label>
-        <input class="input" id="r-email" name="email" type="email" autocomplete="email" required>
-        <span class="hint">No se muestra en tu perfil.</span>
+      <div class="mb-3">
+        <label class="form-label" for="r-email">Correo</label>
+        <input class="form-control" id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="r-email-hint">
+        <div class="form-text" id="r-email-hint">No se muestra en tu perfil.</div>
       </div>
-      <div class="field">
-        <label for="r-password">Contraseña</label>
-        <input class="input" id="r-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-password-hint">
-        <span class="hint" id="r-password-hint">Mínimo 8 caracteres.</span>
+      <div class="mb-3">
+        <label class="form-label" for="r-password">Contraseña</label>
+        <input class="form-control" id="r-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="r-password-hint">
+        <div class="form-text" id="r-password-hint">Mínimo 8 caracteres.</div>
       </div>
-      <label class="check"><input type="checkbox" name="acceptRules" required><span>Acepto las <a href="#" id="show-rules">normas de la comunidad</a>.</span></label>
-      <button class="btn btn-primary btn-lg btn-block" type="submit">Crear mi cuenta</button>
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" name="acceptRules" id="r-rules" required>
+        <label class="form-check-label" for="r-rules">Acepto las <a href="#" id="show-rules">normas de la comunidad</a>.</label>
+      </div>
+      <button class="btn btn-primary btn-lg w-100" type="submit">Crear mi cuenta</button>
     </form>`,
   );
   const form = $('#register-form', panel);

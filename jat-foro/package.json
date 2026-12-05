@@ -13,6 +13,7 @@
     "create-admin": "node scripts/create-admin.js",
     "seed:demo": "node scripts/seed-demo.js",
     "build:brand": "node scripts/build-brand.js",
+    "build:css": "node scripts/build-css.js",
     "build:demo": "node scripts/build-demo.js",
     "build:pages": "node scripts/build-demo.js --base-url=https://corporise-ind.github.io/foro-jat/",
     "test": "node --test \"tests/unit/*.test.js\"",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@fontsource/poppins": "^5.3.0",
     "better-sqlite3": "^13.2.0",
+    "bootstrap": "^5.3.9",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "multer": "^2.5.0",
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "esbuild": "^0.25.12",
-    "opentype.js": "^2.0.0"
+    "opentype.js": "^2.0.0",
+    "sass": "^1.108.2"
   }
 }

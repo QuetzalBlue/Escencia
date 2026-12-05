@@ -1,20 +1,22 @@
-// Verifica la marca: colores oficiales en los tokens y contraste WCAG AA de las combinaciones que usa la interfaz.
+// Verifica la marca: colores oficiales en los tokens (scss/_tokens.scss), contraste WCAG AA de las
+// combinaciones que usa la interfaz y que el tema Bootstrap compilado (public/css/jat.css) esté al día.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { esc, html, raw } from '../../public/js/lib/html.js';
+import { CSS_OUT, compileTheme } from '../../scripts/build-css.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const css = fs.readFileSync(path.join(root, 'public/css/tokens.css'), 'utf8');
+const tokens = fs.readFileSync(path.join(root, 'scss/_tokens.scss'), 'utf8');
 
 const vars = {};
-for (const m of css.matchAll(/--([\w-]+):\s*([^;]+);/g)) vars[m[1]] = m[2].trim();
+for (const m of tokens.matchAll(/^\$([\w-]+):\s*([^;]+);/gm)) vars[m[1]] = m[2].trim();
 function resolve(name, depth = 0) {
   const v = vars[name];
-  assert.ok(v, `falta la variable --${name}`);
-  const ref = v.match(/^var\(--([\w-]+)\)$/);
+  assert.ok(v, `falta la variable $${name}`);
+  const ref = v.match(/^\$([\w-]+)$/);
   return ref && depth < 10 ? resolve(ref[1], depth + 1) : v;
 }
 function luminance(hex) {
@@ -37,8 +39,7 @@ test('los colores oficiales de JAT están en los tokens', () => {
   assert.equal(resolve('jat-navy-900'), '#0D2637');
   assert.equal(resolve('jat-purple-600'), '#7B4CA7');
   assert.equal(resolve('jat-blue-300'), '#77BFE4');
-  assert.match(vars['jat-gradient'], /var\(--jat-purple\).*var\(--jat-blue\)/, 'degradado morado → azul cielo');
-  assert.match(vars['font-sans'], /^'Poppins'/);
+  assert.match(vars['jat-gradient'], /\$jat-purple.*\$jat-blue/, 'degradado morado → azul cielo');
 });
 
 test('las escalas mantienen contraste predecible por paso', () => {
@@ -101,7 +102,7 @@ test('combinaciones de la interfaz cumplen WCAG AA', () => {
 test('el azul cielo no se usa como texto sobre fondos claros', () => {
   assert.ok(ratio(resolve('jat-blue'), '#FFFFFF') < 4.5, 'premisa: azul cielo sobre blanco no pasa AA');
   for (const name of ['color-text', 'color-text-muted', 'color-link', 'color-accent', 'color-heading']) {
-    assert.notEqual(resolve(name), '#77BFE4', `--${name} no puede ser azul cielo`);
+    assert.notEqual(resolve(name), '#77BFE4', `$${name} no puede ser azul cielo`);
   }
 });
 
@@ -126,4 +127,19 @@ test('los archivos de marca existen', () => {
 test('las plantillas omiten booleanos (los atributos deben usar String())', () => {
   assert.equal(html`<b x="${true}">${false}${null}${undefined}</b>`.toString(), '<b x=""></b>');
   assert.equal(html`<b x="${String(true)}"></b>`.toString(), '<b x="true"></b>');
+});
+
+test('el tema Bootstrap usa la marca JAT y el CSS compilado está al día', () => {
+  const built = fs.readFileSync(CSS_OUT, 'utf8');
+  assert.equal(built, compileTheme(), 'public/css/jat.css no coincide con scss/: corre npm run build:css');
+  const bsVar = (name) => built.match(new RegExp(`--bs-${name}:\\s*([^;}]+)`))?.[1].trim().toUpperCase();
+  assert.equal(bsVar('primary'), '#7B4CA7', 'botones principales en morado JAT');
+  assert.equal(bsVar('info'), '#77BFE4', 'azul cielo JAT');
+  assert.equal(bsVar('dark'), '#0D2637', 'navy JAT');
+  assert.equal(bsVar('body-color'), '#0D2637');
+  assert.match(built, /--bs-font-sans-serif:\s*"Poppins"/);
+  assert.ok(!built.includes('\uFEFF'), 'sin marca BOM en medio del archivo');
+  assert.match(built, /\.btn-primary\{--bs-btn-color:\s*#FFFFFF/i, 'texto blanco sobre morado');
+  assert.match(built, /\.btn-info\{--bs-btn-color:\s*#0D2637/i, 'texto navy sobre azul cielo');
+  assert.doesNotMatch(built, /#0d6efd/i, 'no queda el azul por defecto de Bootstrap');
 });

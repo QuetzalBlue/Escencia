@@ -6,12 +6,12 @@ import { LEVELS, avatar, errorAlert, formatDate, withBusy } from '../lib/ui.js';
 
 export async function profileView(main, { params, me }) {
   const id = Number(params[0]);
-  mount(main, html`<div class="container page"><div class="detail-layout"><div class="skeleton"></div></div></div>`);
+  mount(main, html`<div class="container page"><div class="row justify-content-center"><div class="col-lg-8"><div class="skeleton"></div></div></div></div>`);
   let data;
   try {
     data = await api(`/users/${id}`);
   } catch (err) {
-    mount(main, html`<div class="container page"><div class="detail-layout"><div class="card empty"><h1>Perfil no disponible</h1><p class="muted">${err.message}</p><a class="btn btn-primary" href="#/">Ir al foro</a></div></div></div>`);
+    mount(main, html`<div class="container page"><div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm text-center"><div class="card-body py-5"><h1 class="h4">Perfil no disponible</h1><p class="text-body-secondary">${err.message}</p><a class="btn btn-primary" href="#/">Ir al foro</a></div></div></div></div></div>`);
     return;
   }
   const u = data.user;
@@ -21,33 +21,33 @@ export async function profileView(main, { params, me }) {
   mount(
     main,
     html`<div class="container page">
-      <div class="detail-layout">
-        <section class="card profile-card" aria-labelledby="profile-name">
+      <div class="row justify-content-center"><div class="col-lg-8">
+        <section class="card shadow-sm overflow-hidden mb-4" aria-labelledby="profile-name">
           <div class="profile-cover"></div>
-          <div class="profile-main">
-            <div class="profile-row">
+          <div class="card-body px-4 pt-0 pb-4">
+            <div class="profile-row mb-3">
               ${avatar(u, 'lg', { link: false })}
-              ${isSelf ? html`<a class="btn btn-outline btn-sm" href="#/perfil">${icon('edit')}Editar perfil</a>` : ''}
+              ${isSelf ? html`<a class="btn btn-outline-secondary btn-sm" href="#/perfil">${icon('edit')}Editar perfil</a>` : ''}
             </div>
-            <h1 class="profile-name" id="profile-name">${u.name}</h1>
-            <div class="profile-meta">
-              ${u.role === 'admin' ? html`<span class="badge badge-team">Equipo JAT</span>` : ''}
-              ${u.suspended ? html`<span class="badge badge-danger">Cuenta suspendida</span>` : ''}
+            <h1 class="h3 mb-2" id="profile-name">${u.name}</h1>
+            <div class="profile-meta mb-3">
+              ${u.role === 'admin' ? html`<span class="badge rounded-pill badge-team">Equipo JAT</span>` : ''}
+              ${u.suspended ? html`<span class="badge rounded-pill text-bg-danger">Cuenta suspendida</span>` : ''}
               ${u.school ? html`<span>${icon('school')}${u.school}${u.level !== 'equipo' ? ` · ${LEVELS[u.level]}` : ''}</span>` : ''}
               ${u.city ? html`<span>${icon('pin')}${u.city}</span>` : ''}
               <span>${icon('calendar')}Desde ${formatDate(u.createdAt)}</span>
             </div>
-            ${u.bio ? html`<p class="profile-bio">${u.bio}</p>` : isSelf ? html`<p class="profile-bio muted">Agrega una descripción para que otros sepan qué te mueve. <a href="#/perfil">Editar perfil</a></p>` : ''}
-            <div class="stats">
+            ${u.bio ? html`<p class="profile-bio">${u.bio}</p>` : isSelf ? html`<p class="profile-bio text-body-secondary">Agrega una descripción para que otros sepan qué te mueve. <a href="#/perfil">Editar perfil</a></p>` : ''}
+            <div class="d-flex gap-4 pt-3 border-top">
               <div class="stat"><strong>${data.stats.posts}</strong><span>publicaciones</span></div>
               <div class="stat"><strong>${data.stats.reactions}</strong><span>personas inspiradas</span></div>
             </div>
           </div>
         </section>
-        <h2>${isSelf ? 'Tus publicaciones' : 'Publicaciones'}</h2>
-        <div class="feed-list" id="user-posts"></div>
-        <div class="load-more" id="load-more"></div>
-      </div>
+        <h2 class="h5 mb-3">${isSelf ? 'Tus publicaciones' : 'Publicaciones'}</h2>
+        <div class="d-grid gap-4" id="user-posts"></div>
+        <div class="text-center mt-4" id="load-more"></div>
+      </div></div>
     </div>`,
   );
 
@@ -61,11 +61,11 @@ export async function profileView(main, { params, me }) {
     else if (!cards.length)
       mount(
         list,
-        html`<div class="card empty"><img src="/brand/jat-isotipo.svg" alt=""><h2>${isSelf ? 'Aún no publicas nada' : 'Sin publicaciones todavía'}</h2>
-        ${isSelf ? html`<a class="btn btn-primary" href="#/publicar">${icon('plus')}Crear mi primera publicación</a>` : ''}</div>`,
+        html`<div class="card shadow-sm text-center"><div class="card-body py-5"><img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75"><h2 class="h5">${isSelf ? 'Aún no publicas nada' : 'Sin publicaciones todavía'}</h2>
+        ${isSelf ? html`<a class="btn btn-primary mt-2" href="#/publicar">${icon('plus')}Crear mi primera publicación</a>` : ''}</div></div>`,
       );
     else mount(list, cards);
-    mount(more, nextCursor ? html`<button class="btn btn-outline" type="button">Ver más</button>` : '');
+    mount(more, nextCursor ? html`<button class="btn btn-outline-secondary" type="button">Ver más</button>` : '');
     more.querySelector('button')?.addEventListener('click', (e) =>
       withBusy(e.currentTarget, 'Cargando…', async () => {
         try {

@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
 const fontsDir = path.dirname(require.resolve('@fontsource/poppins/files/poppins-latin-400-normal.woff2'));
+const bootstrapJs = require.resolve('bootstrap/dist/js/bootstrap.bundle.min.js');
 
 /**
  * Crea la aplicación del foro.
@@ -61,8 +62,9 @@ export function createApp({ dataDir, secureCookies = false, trustProxy = false, 
   app.use(express.json({ limit: '100kb' }));
   app.use(loadUser(db));
 
-  // Archivos públicos: la app, la marca y las fuentes.
+  // Archivos públicos: la app, la marca, las fuentes y el JavaScript de Bootstrap (menús, ventanas, avisos).
   app.use('/fonts', express.static(fontsDir, { maxAge: '365d', immutable: true }));
+  app.get('/vendor/bootstrap.bundle.min.js', (_req, res) => res.sendFile(bootstrapJs, { maxAge: '1d' }));
   app.use(express.static(publicDir, { maxAge: '1h' }));
 
   // Las fotos solo las ven estudiantes con sesión iniciada (el foro es cerrado).

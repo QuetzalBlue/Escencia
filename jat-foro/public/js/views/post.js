@@ -6,41 +6,46 @@ import { avatar, confirmDialog, errorAlert, reportDialog, timeAgo, toast, withBu
 
 function commentItem(c, me) {
   const own = c.author.id === me.id;
-  return html`<li class="comment" data-comment="${c.id}">
+  const canReport = !own;
+  return html`<li class="comment d-flex gap-3 py-3" data-comment="${c.id}">
     ${avatar(c.author, 'sm')}
-    <div class="comment-body">
+    <div class="comment-body flex-grow-1 min-w-0">
       <div class="comment-head">
         <a href="#/u/${c.author.id}">${c.author.name}</a>
-        ${c.author.role === 'admin' ? html`<span class="badge badge-team">Equipo JAT</span>` : ''}
-        <time class="muted" datetime="${c.createdAt}">${timeAgo(c.createdAt)}</time>
-        ${c.status === 'hidden' ? html`<span class="badge badge-danger">Oculto</span>` : ''}
+        ${c.author.role === 'admin' ? html`<span class="badge rounded-pill badge-team">Equipo JAT</span>` : ''}
+        <time class="text-body-secondary" datetime="${c.createdAt}">${timeAgo(c.createdAt)}</time>
+        ${c.status === 'hidden' ? html`<span class="badge rounded-pill text-bg-danger">Oculto</span>` : ''}
       </div>
       <p>${c.body}</p>
     </div>
-    <details class="menu">
-      <summary class="btn btn-ghost btn-icon btn-sm" aria-label="Opciones del comentario">${icon('dots')}</summary>
-      <div class="menu-panel">
-        ${own ? '' : html`<button type="button" data-c-action="report">${icon('flag')}Reportar comentario</button>`}
-        ${c.canDelete ? html`<button type="button" class="danger" data-c-action="delete">${icon('trash')}Eliminar comentario</button>` : ''}
-      </div>
-    </details>
+    ${canReport || c.canDelete
+      ? html`<div class="dropdown">
+          <button type="button" class="btn btn-more btn-sm" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Opciones del comentario">${icon('dots')}</button>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            ${canReport ? html`<li><button type="button" class="dropdown-item" data-c-action="report">${icon('flag')}Reportar comentario</button></li>` : ''}
+            ${c.canDelete ? html`<li><button type="button" class="dropdown-item text-danger" data-c-action="delete">${icon('trash')}Eliminar comentario</button></li>` : ''}
+          </ul>
+        </div>`
+      : ''}
   </li>`;
 }
 
+const notFound = (title, message) => html`<div class="container page"><div class="row justify-content-center"><div class="col-lg-8">
+  <a class="back-link" href="#/">${icon('arrowLeft')}Volver al foro</a>
+  <div class="card shadow-sm text-center"><div class="card-body py-5">
+    <img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
+    <h1 class="h4">${title}</h1><p class="text-body-secondary">${message}</p><a class="btn btn-primary" href="#/">Ir al foro</a>
+  </div></div>
+</div></div></div>`;
+
 export async function postView(main, { params, me, navigate }) {
   const id = params[0];
-  mount(main, html`<div class="container page"><div class="detail-layout"><div class="skeleton"></div></div></div>`);
+  mount(main, html`<div class="container page"><div class="row justify-content-center"><div class="col-lg-8"><div class="skeleton"></div></div></div></div>`);
   let data;
   try {
     data = await api(`/posts/${id}`);
   } catch (err) {
-    mount(
-      main,
-      html`<div class="container page"><div class="detail-layout">
-        <a class="back-link" href="#/">${icon('arrowLeft')}Volver al foro</a>
-        <div class="card empty"><img src="/brand/jat-isotipo.svg" alt=""><h1>${err.status === 404 ? 'Publicación no disponible' : 'No pudimos cargarla'}</h1><p class="muted">${err.message}</p><a class="btn btn-primary" href="#/">Ir al foro</a></div>
-      </div></div>`,
-    );
+    mount(main, notFound(err.status === 404 ? 'Publicación no disponible' : 'No pudimos cargarla', err.message));
     return;
   }
   const { post } = data;
@@ -50,26 +55,29 @@ export async function postView(main, { params, me, navigate }) {
   mount(
     main,
     html`<div class="container page">
-      <div class="detail-layout">
+      <div class="row justify-content-center"><div class="col-lg-8">
         <a class="back-link" href="${sessionStorage.getItem('jat:lastFeed') || '#/'}">${icon('arrowLeft')}Volver al foro</a>
-        <div id="post-holder">${postCard(post, me, { detail: true })}</div>
-        <section class="card card-pad comments" aria-labelledby="comments-title">
-          <h2 id="comments-title">Comentarios <span class="muted" id="comments-count">(${comments.length})</span></h2>
-          <ul class="list-reset" id="comment-list">${comments.map((c) => commentItem(c, me))}</ul>
-          ${comments.length ? '' : html`<p class="muted" id="no-comments">Sé la primera persona en comentar. Una palabra de ánimo también cuenta.</p>`}
+        <div id="post-holder" class="mb-4">${postCard(post, me, { detail: true })}</div>
+        <section class="card shadow-sm" aria-labelledby="comments-title"><div class="card-body p-md-4">
+          <h2 class="h5" id="comments-title">Comentarios <span class="text-body-secondary fw-normal" id="comments-count">(${comments.length})</span></h2>
+          <ul class="list-unstyled comment-list mb-0" id="comment-list">${comments.map((c) => commentItem(c, me))}</ul>
+          ${comments.length ? '' : html`<p class="text-body-secondary" id="no-comments">Sé la primera persona en comentar. Una palabra de ánimo también cuenta.</p>`}
           ${post.status === 'visible'
-            ? html`<form class="comment-form" id="comment-form" novalidate>
+            ? html`<form class="d-flex gap-3 pt-3 border-top" id="comment-form" novalidate>
                 ${avatar(me, 'sm', { link: false })}
-                <div class="comment-form-fields">
-                  <label class="sr-only" for="comment-input">Escribe un comentario</label>
-                  <textarea class="textarea" id="comment-input" name="body" rows="2" maxlength="2000" placeholder="Escribe un comentario…" required></textarea>
+                <div class="flex-grow-1">
+                  <label class="visually-hidden" for="comment-input">Escribe un comentario</label>
+                  <textarea class="form-control mb-2" id="comment-input" name="body" rows="2" maxlength="2000" placeholder="Escribe un comentario…" required></textarea>
                   <div id="comment-error"></div>
-                  <button class="btn btn-primary btn-sm" type="submit">Comentar</button>
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="form-text m-0 d-none d-md-inline">Ctrl + Enter para enviar</span>
+                    <button class="btn btn-primary btn-sm ms-auto" type="submit">Comentar</button>
+                  </div>
                 </div>
               </form>`
             : ''}
-        </section>
-      </div>
+        </div></section>
+      </div></div>
     </div>`,
   );
 
@@ -87,7 +95,6 @@ export async function postView(main, { params, me, navigate }) {
     if (!btn) return;
     const li = btn.closest('[data-comment]');
     const cid = Number(li.dataset.comment);
-    btn.closest('details')?.removeAttribute('open');
     try {
       if (btn.dataset.cAction === 'report') {
         const reason = await reportDialog('este comentario');

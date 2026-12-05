@@ -6,9 +6,9 @@ Foro cerrado para estudiantes de preparatoria y universidad. Aquí comparten sus
 - **Filtros por tema:** Proyecto · Emprendimiento · Voluntariado · Vacante · Impacto social, más un buscador.
 - **Comunidad:** reacciones ("Me inspira"), comentarios y perfiles.
 - **Moderación:** reportes, ocultar contenido, suspender cuentas y restablecer contraseñas.
-- **Marca:** identidad visual de Jóvenes Atiempo (JAT) con tokens de diseño y un logo generado en código.
+- **Diseño:** Bootstrap 5.3 con la identidad visual de Jóvenes Atiempo (JAT): colores, Poppins y un logo generado en código.
 
-Stack: Node.js 20+ · Express · SQLite (archivo local) · HTML/CSS/JS sin frameworks. No depende de servicios externos.
+Stack: Node.js 20+ · Express · SQLite (archivo local) · Bootstrap 5.3 (tema propio en Sass) · JavaScript sin frameworks. No depende de servicios externos: Bootstrap y las fuentes se sirven desde el mismo servidor.
 
 ---
 
@@ -116,19 +116,22 @@ En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 
 | Archivo | Qué contiene |
 |---|---|
-| `public/css/tokens.css` | **Única fuente de verdad**: colores, escalas, degradados, tipografía, espaciado |
-| `public/css/app.css` | Componentes. Solo usan variables de `tokens.css` |
+| `scss/_tokens.scss` | **Única fuente de verdad** de los colores: marca, escalas, degradados y colores semánticos |
+| `scss/jat.scss` | Tema de Bootstrap 5.3 (colores, Poppins, bordes, botones) y los componentes propios del foro |
+| `public/css/jat.css` | El tema ya compilado. Se regenera con `npm run build:css` después de cambiar `scss/` |
 | `public/brand/` | Logo e isotipo (claro y oscuro), íconos e imagen para redes |
 | `scripts/brand-geometry.js`, `scripts/build-brand.js` | Generan el logo en código. Se regeneran con `npm run build:brand` |
 
 ### Paleta
 
-| Token | Color | Uso |
-|---|---|---|
-| `--jat-navy` | `#0D2637` | Texto principal y encabezados |
-| `--jat-purple` | `#7B4CA7` | Acento principal: botones, estados activos, foco |
-| `--jat-blue` | `#77BFE4` | Acento secundario: fondos, chips, botón secundario, decoración |
-| `--jat-gradient` | morado → azul cielo | Degradado de marca (como el wordmark "atiempo") |
+| Token | Color | En Bootstrap | Uso |
+|---|---|---|---|
+| `$jat-navy` | `#0D2637` | `dark`, texto | Texto principal y encabezados |
+| `$jat-purple` | `#7B4CA7` | `primary` | Acento principal: botones, estados activos, foco |
+| `$jat-blue` | `#77BFE4` | `info` | Acento secundario: fondos, chips, botón secundario, decoración |
+| `$jat-gradient` | morado → azul cielo | | Degradado de marca (como el wordmark "atiempo") |
+
+Así, las clases de Bootstrap ya salen con la marca: `btn-primary` es morado, `btn-info` azul cielo, `text-bg-dark` navy.
 
 **Escalas 50–950:** el mismo número de paso tiene la misma luminancia en los tres colores, así el contraste es predecible.
 
@@ -136,21 +139,22 @@ En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 - Pasos **300 o más claros:** sirven como fondo con texto navy (≥ 7.6:1).
 - Cada color de marca vive en el paso que le corresponde por luminancia: navy = 900, morado = 600, azul cielo = 300.
 
-**Opacidades:** `--jat-*-a10`, `-a20` y `-a50`. Llevan el prefijo `a` para no confundirlas con el paso `50`.
+**Semánticos:** en componentes usa siempre los semánticos (`$color-text`, `$color-accent`, `$color-link`…) o las clases de Bootstrap, no los colores de marca directamente.
 
-**Semánticos:** en componentes usa siempre los semánticos (`--color-text`, `--color-accent`, `--color-link`…), no los de marca directamente.
+**Cambiar el diseño:** edita `scss/`, corre `npm run build:css` y versiona también `public/css/jat.css`. La prueba `npm test` avisa si el CSS compilado quedó desactualizado.
 
 ### Reglas de accesibilidad (WCAG AA, verificadas en `tests/unit/brand.test.js`)
 
-- **Azul cielo sobre blanco: 2.0:1.** Nunca se usa como texto. Para enlaces se usa `--jat-blue-700` (8.4:1).
+- **Azul cielo sobre blanco: 2.0:1.** Nunca se usa como texto. Para enlaces se usa `$jat-blue-700` (8.4:1).
 - **Botón principal:** morado con texto blanco (6.1:1).
-- **Botón secundario:** azul cielo con texto navy (7.7:1).
+- **Botón secundario (`btn-info`):** azul cielo con texto navy (7.7:1).
+- **Bordes de campos:** `$jat-navy-500`, con contraste de al menos 3:1.
 - **El degradado es decorativo** (franjas, bordes, portada del perfil, logo). Ningún color de texto pasa AA en todo su recorrido: el blanco falla en el extremo azul y el navy en el morado.
 
 ### Tipografía y logo
 
 - **Fuente:** Poppins (geométrica), servida desde el propio servidor sin Google Fonts.
-- **Pendiente de confirmar:** no había archivo de marca original, así que Poppins está **sin confirmar** como fuente oficial. Para cambiarla, edita `--font-sans` y los `@font-face` en `tokens.css`, y regenera el logo.
+- **Pendiente de confirmar:** no había archivo de marca original, así que Poppins está **sin confirmar** como fuente oficial. Para cambiarla, edita `$font-family-sans-serif` y los `@font-face` en `scss/jat.scss`, corre `npm run build:css` y regenera el logo.
 - **Logo:** se recreó en código a partir de la descripción de la marca:
   - Isotipo: tres óvalos entrelazados navy, morado y azul cielo.
   - Wordmark: "jóvenes" en Poppins 300 y "atiempo" en Poppins 700 con degradado.
@@ -159,9 +163,9 @@ En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 ## Pruebas
 
 ```bash
-npm test            # API, reglas de acceso, privacidad de fotos, moderación, contraste WCAG (33 pruebas)
+npm test            # API, reglas de acceso, privacidad de fotos, moderación, contraste WCAG, tema Bootstrap (34 pruebas)
 npm run test:e2e    # flujo completo en Chromium, escritorio y móvil (18 pruebas)
-npm run test:demo   # la demo estática: accesos rápidos, publicar, moderar, registro (10 pruebas)
+npm run test:demo   # la demo estática: accesos rápidos, publicar, moderar, registro, celular (11 pruebas)
 ```
 
 El flujo de navegador cubre todo el recorrido:
@@ -184,8 +188,9 @@ Si tu Chromium está en otra ruta: `PW_CHROMIUM_PATH=/ruta/chrome npm run test:e
 ```
 jat-foro/
   src/              servidor (Express): app.js, db.js, auth.js, images.js, codes.js, routes/
-  public/           interfaz: index.html, css/ (tokens + componentes), js/ (vistas), brand/
-  scripts/          create-admin, seed-demo, build-brand, build-demo, demo-content (datos de ejemplo)
+  scss/             tema Bootstrap JAT: _tokens.scss (colores) y jat.scss (tema + componentes)
+  public/           interfaz: index.html, css/jat.css (compilado), js/ (vistas), brand/
+  scripts/          create-admin, seed-demo, build-brand, build-css, build-demo, demo-content (datos de ejemplo)
   demo/             API simulada y accesos rápidos de la demo estática
   tests/unit/       pruebas de API y marca (node:test)
   tests/e2e/        pruebas de navegador (Playwright)

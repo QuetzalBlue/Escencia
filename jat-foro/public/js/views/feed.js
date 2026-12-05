@@ -23,43 +23,51 @@ export function feedView(main, { query, me }) {
   mount(
     main,
     html`<div class="container page">
-      <section class="feed-hero" aria-labelledby="feed-title">
-        <h1 id="feed-title">Hola, ${firstName}. ¿Qué <em>impacto</em> generaste hoy?</h1>
-        <p>Comparte tus proyectos, emprendimientos y voluntariados, o publica una vacante para que otros jóvenes se sumen.</p>
-        <a class="btn btn-secondary" href="#/publicar">${icon('plus')}Crear publicación</a>
-      </section>
-      <div class="feed-layout">
-        <div>
-          <nav class="filters" aria-label="Filtrar por tema" id="filters">
-            <a class="chip" href="${feedHash('', q)}" data-cat="">${icon('grid')}Todos</a>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <section class="card feed-hero rounded-4 mb-4" aria-labelledby="feed-title">
+            <div class="card-body p-4 p-md-5">
+              <h1 id="feed-title">Hola, ${firstName}. ¿Qué <em>impacto</em> generaste hoy?</h1>
+              <p>Comparte tus proyectos, emprendimientos y voluntariados, o publica una vacante para que otros jóvenes se sumen.</p>
+              <a class="btn btn-info" href="#/publicar">${icon('plus')}Crear publicación</a>
+            </div>
+          </section>
+          <nav class="filters mb-3" aria-label="Filtrar por tema" id="filters">
+            <a class="btn chip rounded-pill" href="${feedHash('', q)}" data-cat="">${icon('grid')}Todos</a>
             ${CATEGORIES.map(
-              (c) => html`<a class="chip" href="${feedHash(c.id, q)}" data-cat="${c.id}">${icon(c.id)}${c.label}<span class="count" data-count="${c.id}"></span></a>`,
+              (c) => html`<a class="btn chip rounded-pill" href="${feedHash(c.id, q)}" data-cat="${c.id}">${icon(c.id)}${c.label}<span class="count" data-count="${c.id}"></span></a>`,
             )}
           </nav>
-          <form class="search" role="search" id="search-form">
-            ${icon('search')}
-            <label class="sr-only" for="search-input">Buscar publicaciones</label>
-            <input class="input" id="search-input" type="search" name="q" placeholder="Buscar por tema, escuela o persona" value="${q}" autocomplete="off">
+          <form class="input-group search-box mb-4" role="search" id="search-form">
+            <span class="input-group-text">${icon('search')}</span>
+            <label class="visually-hidden" for="search-input">Buscar publicaciones</label>
+            <input class="form-control" id="search-input" type="search" name="q" placeholder="Buscar por tema, escuela o persona" value="${q}" autocomplete="off">
           </form>
-          <div id="results-status" class="sr-only" role="status"></div>
-          <div class="feed-list" id="feed-list" aria-busy="true">
+          <div id="results-status" class="visually-hidden" role="status"></div>
+          <div class="d-grid gap-4" id="feed-list" aria-busy="true">
             <div class="skeleton"></div><div class="skeleton"></div>
           </div>
-          <div class="load-more" id="load-more"></div>
+          <div class="text-center mt-4" id="load-more"></div>
         </div>
-        <aside class="sidebar" aria-label="Información">
-          <div class="card card-pad">
-            <div class="post-head">${avatar(me)}<div class="post-author"><a href="#/u/${me.id}">${me.name}</a><div class="post-meta">${userMeta(me)}</div></div></div>
-            <a class="btn btn-primary btn-block" href="#/publicar">${icon('plus')}Publicar</a>
+        <aside class="col-lg-4" aria-label="Información">
+          <div class="sidebar">
+            <div class="card shadow-sm"><div class="card-body">
+              <div class="d-flex align-items-center gap-3 mb-3">${avatar(me)}<div class="post-author"><a href="#/u/${me.id}">${me.name}</a><div class="post-meta">${userMeta(me)}</div></div></div>
+              <a class="btn btn-primary w-100" href="#/publicar">${icon('plus')}Publicar</a>
+            </div></div>
+            <div class="card shadow-sm"><div class="card-body">
+              <h2 class="h6">Sobre este foro</h2>
+              <p class="small text-body-secondary">Es una comunidad cerrada de Jóvenes Atiempo: solo entran estudiantes con código de invitación, así que lo que compartes se queda aquí.</p>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="rules-btn">Ver normas de la comunidad</button>
+            </div></div>
+            ${me.role === 'admin'
+              ? html`<div class="card shadow-sm border-0 text-bg-dark"><div class="card-body">
+                  <h2 class="h6 text-white">Equipo JAT</h2>
+                  <p class="small text-inverse-muted">Administra códigos de acceso, usuarios y reportes.</p>
+                  <a class="btn btn-info btn-sm" href="#/admin">${icon('shield')}Ir al panel</a>
+                </div></div>`
+              : ''}
           </div>
-          <div class="card card-pad">
-            <h2>Sobre este foro</h2>
-            <p class="muted">Es una comunidad cerrada de Jóvenes Atiempo: solo entran estudiantes con código de invitación, así que lo que compartes se queda aquí.</p>
-            <button type="button" class="btn btn-outline btn-sm" id="rules-btn">Ver normas de la comunidad</button>
-          </div>
-          ${me.role === 'admin'
-            ? html`<div class="card card-pad"><h2>Equipo JAT</h2><p class="muted">Administra códigos de acceso, usuarios y reportes.</p><a class="btn btn-secondary btn-sm" href="#/admin">${icon('shield')}Ir al panel</a></div>`
-            : ''}
         </aside>
       </div>
     </div>`,
@@ -88,12 +96,12 @@ export function feedView(main, { query, me }) {
     const filtered = cat || q;
     mount(
       list,
-      html`<div class="card empty">
-        <img src="/brand/jat-isotipo.svg" alt="">
-        <h2>${filtered ? 'No encontramos publicaciones con ese filtro' : 'Aún no hay publicaciones'}</h2>
-        <p class="muted">${filtered ? 'Prueba con otro tema o con otras palabras.' : 'Sé la primera persona en compartir el impacto que generas.'}</p>
-        ${filtered ? html`<a class="btn btn-outline" href="#/">Ver todas</a>` : html`<a class="btn btn-primary" href="#/publicar">${icon('plus')}Crear publicación</a>`}
-      </div>`,
+      html`<div class="card shadow-sm text-center"><div class="card-body py-5">
+        <img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
+        <h2 class="h5">${filtered ? 'No encontramos publicaciones con ese filtro' : 'Aún no hay publicaciones'}</h2>
+        <p class="text-body-secondary">${filtered ? 'Prueba con otro tema o con otras palabras.' : 'Sé la primera persona en compartir el impacto que generas.'}</p>
+        ${filtered ? html`<a class="btn btn-outline-secondary" href="#/">Ver todas</a>` : html`<a class="btn btn-primary" href="#/publicar">${icon('plus')}Crear publicación</a>`}
+      </div></div>`,
     );
   }
 
@@ -119,7 +127,7 @@ export function feedView(main, { query, me }) {
       else if (!cards.length) renderEmpty();
       else mount(list, cards);
       $('#results-status', main).textContent = append ? '' : `${data.posts.length}${cursor ? ' o más' : ''} publicaciones`;
-      mount(more, cursor ? html`<button class="btn btn-outline" type="button" id="more-btn">Ver más publicaciones</button>` : '');
+      mount(more, cursor ? html`<button class="btn btn-outline-secondary" type="button" id="more-btn">Ver más publicaciones</button>` : '');
       $('#more-btn', more)?.addEventListener('click', (e) => withBusy(e.currentTarget, 'Cargando…', () => load({ append: true })));
     } catch (err) {
       if (my === seq) mount(list, errorAlert(err.message));

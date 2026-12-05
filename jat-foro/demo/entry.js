@@ -1,4 +1,5 @@
 // Punto de entrada de la demo estática: la app real + API simulada + accesos rápidos.
+import './bootstrap-global.js';
 import './storage.js';
 import '../public/js/app.js';
 import { DEMO_ADMIN, DEMO_CODES, DEMO_PASSWORD, DEMO_STUDENTS } from '../scripts/demo-content.js';
@@ -10,13 +11,13 @@ const QUICK = [
 
 function quickCard() {
   const card = document.createElement('div');
-  card.className = 'demo-quick';
+  card.className = 'demo-quick alert alert-info d-block mb-4';
   card.innerHTML = `
-    <p class="demo-quick-title">Explora la demo sin registrarte</p>
-    <div class="demo-quick-actions">
-      ${QUICK.map((q) => `<button type="button" class="btn btn-secondary btn-sm" data-demo-login="${q.email}">${q.label}</button>`).join('')}
+    <p class="fw-semibold text-body mb-2">Explora la demo sin registrarte</p>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      ${QUICK.map((q, i) => `<button type="button" class="btn ${i ? 'btn-dark' : 'btn-primary'} flex-fill" data-demo-login="${q.email}">${q.label}</button>`).join('')}
     </div>
-    <p class="demo-quick-hint">También puedes probar el registro con el código <code>${DEMO_CODES[0][0]}</code>.
+    <p class="demo-quick-hint small mb-0">También puedes probar el registro con el código <code>${DEMO_CODES[0][0]}</code>.
     Las cuentas demo usan la contraseña <code>${DEMO_PASSWORD}</code>.</p>`;
   return card;
 }
@@ -43,7 +44,7 @@ async function quickLogin(email) {
 // La pantalla de acceso se vuelve a dibujar en cada ruta: se agrega la tarjeta cuando aparece.
 const main = document.getElementById('main');
 new MutationObserver(() => {
-  const tabs = main.querySelector('.auth-card > .tabs');
+  const tabs = main.querySelector('.auth-card .auth-tabs');
   if (tabs && !main.querySelector('.demo-quick')) tabs.after(quickCard());
 }).observe(main, { childList: true, subtree: true });
 

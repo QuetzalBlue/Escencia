@@ -144,6 +144,8 @@ test('el feed filtra por categoría y busca', async ({ page }) => {
   await expect(card).toBeVisible();
 
   await page.locator('.chip[data-cat=""]').click();
+  // Esperar a que el filtro se aplique: el cambio de ruta reescribe el buscador.
+  await expect(page.locator('.chip[data-cat=""]')).toHaveAttribute('aria-current', 'true');
   await page.getByLabel('Buscar publicaciones').fill(stamp);
   await expect(page.locator('.post-card')).toHaveCount(1);
   await page.getByLabel('Buscar publicaciones').fill('zzz-nada-coincide');
@@ -173,7 +175,7 @@ test('otra persona reporta y el equipo oculta la publicación', async ({ browser
   await expect(p2.locator('.feed-hero')).toBeVisible();
 
   await p2.goto(`/${state.postUrl}`);
-  await p2.locator('.post-detail summary[aria-label="Más opciones"]').click();
+  await p2.locator('.post-detail button[aria-label="Más opciones"]').click();
   await p2.getByRole('button', { name: 'Reportar' }).click();
   const dialog = p2.getByRole('dialog');
   await expect(dialog).toContainText('Reportar esta publicación');
@@ -234,7 +236,7 @@ test('el equipo suspende una cuenta y cierra el código', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click();
   await expect(code).toContainText('Desactivado');
 
-  await page.getByRole('button', { name: 'Menú de tu cuenta' }).or(page.locator('summary[aria-label="Menú de tu cuenta"]')).first().click();
+  await page.getByRole('button', { name: 'Menú de tu cuenta' }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page).toHaveURL(/#\/entrar$/);
   await page.goto(`/#/registro/${state.code}`);

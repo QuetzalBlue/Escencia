@@ -14,58 +14,65 @@ export function composeView(main, { query, navigate }) {
   mount(
     main,
     html`<div class="container page">
-      <div class="compose">
+      <div class="row justify-content-center"><div class="col-lg-8">
         <a class="back-link" href="#/">${icon('arrowLeft')}Volver al foro</a>
-        <div class="card card-pad">
-          <h1>Crear publicación</h1>
-          <p class="muted">Cuenta qué hiciste, a quién ayudó y cómo pueden sumarse otras personas.</p>
-          <form class="form" id="compose-form" novalidate>
+        <div class="card shadow-sm"><div class="card-body p-4 p-md-5">
+          <h1 class="h2">Crear publicación</h1>
+          <p class="text-body-secondary mb-4">Cuenta qué hiciste, a quién ayudó y cómo pueden sumarse otras personas.</p>
+          <form id="compose-form" novalidate>
             <div id="compose-error"></div>
-            <fieldset class="cat-picker">
-              <legend>¿Sobre qué es?</legend>
-              ${CATEGORIES.map(
-                (c) => html`<label class="cat-option">
-                  <input type="radio" name="category" value="${c.id}" ${preselect === c.id ? html`checked` : ''} required>
-                  <span><span class="cat-icon cat-${c.id}">${icon(c.id)}</span><strong>${c.label}</strong><small>${c.hint}</small></span>
-                </label>`,
-              )}
+            <fieldset class="mb-4">
+              <legend class="form-label fs-6">¿Sobre qué es?</legend>
+              <div class="row row-cols-1 row-cols-sm-2 g-2">
+                ${CATEGORIES.map(
+                  (c) => html`<div class="col"><div class="choice">
+                    <input class="btn-check" type="radio" name="category" id="cat-${c.id}" value="${c.id}" ${preselect === c.id ? html`checked` : ''} required>
+                    <label class="cat-option" for="cat-${c.id}">
+                      <span class="cat-icon cat-${c.id}">${icon(c.id)}</span>
+                      <span><strong>${c.label}</strong><small>${c.hint}</small></span>
+                    </label>
+                  </div></div>`,
+                )}
+              </div>
             </fieldset>
-            <div class="field">
-              <label for="c-title">Título</label>
-              <input class="input" id="c-title" name="title" maxlength="120" placeholder="Ej. Reforestamos el parque de mi colonia" required aria-describedby="c-title-count">
-              <div class="counter" id="c-title-count" aria-live="polite">0/120</div>
+            <div class="mb-3">
+              <label class="form-label" for="c-title">Título</label>
+              <input class="form-control" id="c-title" name="title" maxlength="120" placeholder="Ej. Reforestamos el parque de mi colonia" required aria-describedby="c-title-count">
+              <div class="form-text text-end" id="c-title-count" aria-live="polite">0/120</div>
             </div>
-            <div class="field">
-              <label for="c-body">Descripción</label>
-              <textarea class="textarea" id="c-body" name="body" maxlength="5000" rows="6" placeholder="¿Qué hicieron? ¿A quién benefició? ¿Qué aprendiste? ¿Cómo pueden sumarse?" required aria-describedby="c-body-count"></textarea>
-              <div class="counter" id="c-body-count">0/5000</div>
+            <div class="mb-3">
+              <label class="form-label" for="c-body">Descripción</label>
+              <textarea class="form-control" id="c-body" name="body" maxlength="5000" rows="6" placeholder="¿Qué hicieron? ¿A quién benefició? ¿Qué aprendiste? ¿Cómo pueden sumarse?" required aria-describedby="c-body-count"></textarea>
+              <div class="form-text text-end" id="c-body-count">0/5000</div>
             </div>
-            <div class="field">
-              <label for="c-community">Comunidad o lugar <span class="optional">(opcional)</span></label>
-              <input class="input" id="c-community" name="community" maxlength="120" placeholder="Ej. Colonia Centro, Monterrey">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label" for="c-community">Comunidad o lugar <span class="optional">(opcional)</span></label>
+                <input class="form-control" id="c-community" name="community" maxlength="120" placeholder="Ej. Colonia Centro, Monterrey">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="c-link">Enlace <span class="optional">(opcional)</span></label>
+                <input class="form-control" id="c-link" name="link" type="url" inputmode="url" maxlength="500" placeholder="Instagram, sitio web o formulario">
+              </div>
             </div>
-            <div class="field">
-              <label for="c-link">Enlace <span class="optional">(opcional)</span></label>
-              <input class="input" id="c-link" name="link" type="url" inputmode="url" maxlength="500" placeholder="Instagram, sitio web o formulario para sumarse">
-            </div>
-            <div class="field">
-              <span class="label" id="img-label">Fotos e imágenes <span class="optional">(hasta ${MAX_IMAGES})</span></span>
+            <div class="mb-4">
+              <span class="form-label d-block" id="img-label">Fotos e imágenes <span class="optional">(hasta ${MAX_IMAGES})</span></span>
               <label class="dropzone" id="dropzone">
                 ${icon('image')}
                 <span><strong>Elige fotos</strong> o arrástralas aquí</span>
-                <span>JPG, PNG, WebP o HEIC · máx. ${MAX_MB} MB cada una</span>
+                <span class="small">JPG, PNG, WebP o HEIC · máx. ${MAX_MB} MB cada una</span>
                 <input type="file" id="c-images" accept="image/*" multiple aria-labelledby="img-label">
               </label>
-              <span class="hint">Quitamos la ubicación y otros datos ocultos de tus fotos al subirlas.</span>
-              <div class="previews" id="previews"></div>
+              <div class="form-text">Quitamos la ubicación y otros datos ocultos de tus fotos al subirlas.</div>
+              <div class="previews mt-2" id="previews"></div>
             </div>
-            <div class="form-actions">
-              <a class="btn btn-ghost" href="#/">Cancelar</a>
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+              <a class="btn btn-outline-secondary" href="#/">Cancelar</a>
               <button class="btn btn-primary btn-lg" type="submit">${icon('check')}Publicar</button>
             </div>
           </form>
-        </div>
-      </div>
+        </div></div>
+      </div></div>
     </div>`,
   );
 

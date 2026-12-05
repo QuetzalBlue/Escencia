@@ -1,0 +1,495 @@
+// ==========================================================================
+// Foro Jóvenes Atiempo: Bootstrap 5.3 con la marca JAT.
+// Se compila con `npm run build:css` → public/css/jat.css (se versiona ya compilado,
+// así el servidor no necesita Sass). Los colores salen de _tokens.scss.
+// ==========================================================================
+
+@import "tokens";
+
+// ---------- 1. Bootstrap con los colores y la tipografía de JAT ----------
+$white: #FFFFFF;
+$black: $jat-navy-950;
+$gray-100: $jat-navy-50;
+$gray-200: $jat-navy-100;
+$gray-300: $jat-navy-200;
+$gray-400: $jat-navy-300;
+$gray-500: $jat-navy-400;
+$gray-600: $jat-navy-600;
+$gray-700: $jat-navy-700;
+$gray-800: $jat-navy-800;
+$gray-900: $jat-navy-900;
+
+$primary: $color-accent;          // morado JAT
+$secondary: $jat-navy-600;
+$success: $color-success;
+$info: $color-accent-2;           // azul cielo JAT
+$warning: #F5B83D;
+$danger: $color-danger;
+$light: $jat-navy-50;
+$dark: $jat-navy-900;             // navy JAT
+
+$min-contrast-ratio: 4.5;
+$color-contrast-dark: $jat-navy-900;
+$color-contrast-light: $white;
+
+$enable-shadows: false;
+$enable-dark-mode: false;
+$enable-negative-margins: true;
+$enable-smooth-scroll: true;
+
+$body-bg: $color-bg;
+$body-color: $color-text;
+$body-secondary-color: $color-text-muted;
+$body-tertiary-bg: $color-surface-muted;
+$border-color: $color-border;
+$headings-color: $color-heading;
+$link-color: $color-link;
+$link-hover-color: $color-link-hover;
+$link-underline-offset: .2em;
+$code-color: $jat-purple-700;
+$blue: $jat-blue-600;
+$indigo: $jat-purple-800;
+$purple: $jat-purple-600;
+$cyan: $jat-blue-300;
+
+$font-family-sans-serif: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+$font-weight-light: 400;
+$font-weight-semibold: 600;
+$headings-font-weight: 600;
+$headings-line-height: 1.2;
+$line-height-base: 1.6;
+$lead-font-weight: 400;
+$display-font-weight: 700;
+$h1-font-size: 1.875rem;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.25rem;
+$h4-font-size: 1.125rem;
+$h5-font-size: 1rem;
+$h6-font-size: .875rem;
+
+$border-radius: .75rem;
+$border-radius-sm: .5rem;
+$border-radius-lg: 1rem;
+$border-radius-xl: 1.5rem;
+$box-shadow-sm: 0 1px 2px rgba($jat-navy-900, .08);
+$box-shadow: 0 4px 14px rgba($jat-navy-900, .08), 0 1px 3px rgba($jat-navy-900, .1);
+$box-shadow-lg: 0 16px 40px rgba($jat-navy-900, .14);
+
+$focus-ring-width: .25rem;
+$focus-ring-opacity: .35;
+$focus-ring-color: rgba($color-focus, $focus-ring-opacity);
+
+$btn-font-weight: 600;
+$btn-padding-x: 1.125rem;
+$btn-border-radius: 50rem;
+$btn-border-radius-sm: 50rem;
+$btn-border-radius-lg: 50rem;
+$btn-padding-y-lg: .625rem;
+$btn-font-size-lg: 1rem;
+
+$input-bg: $white;
+$input-border-color: $color-border-strong;  // bordes de campos: ≥ 3:1
+$input-focus-border-color: $jat-purple-500;
+$input-placeholder-color: $jat-navy-500;
+$form-label-font-weight: 500;
+$form-check-input-border: 1px solid $color-border-strong;
+$form-text-color: $color-text-muted;
+
+$card-border-color: $color-border;
+$card-cap-bg: transparent;
+$card-spacer-y: 1.25rem;
+$card-spacer-x: 1.25rem;
+$card-border-radius: $border-radius-lg;
+
+$dropdown-border-color: $color-border;
+$dropdown-link-hover-bg: $color-surface-muted;
+$dropdown-link-active-bg: $color-accent-soft;
+$dropdown-link-active-color: $color-on-accent-soft;
+$dropdown-item-padding-y: .5rem;
+$dropdown-box-shadow: $box-shadow-lg;
+
+$nav-link-font-weight: 500;
+$nav-pills-link-active-bg: $color-inverse-bg;
+$navbar-light-color: $color-text-muted;
+$navbar-light-hover-color: $color-accent;
+$navbar-light-active-color: $color-accent;
+
+$badge-font-weight: 600;
+$badge-padding-y: .4em;
+$badge-padding-x: .75em;
+
+$modal-content-border-radius: $border-radius-xl;
+$modal-content-border-color: transparent;
+$modal-backdrop-bg: $jat-navy-950;
+$modal-backdrop-opacity: .55;
+$modal-header-border-color: transparent;
+$modal-footer-border-color: transparent;
+
+$toast-background-color: $color-inverse-bg;
+$toast-color: $color-inverse-text;
+$toast-border-color: transparent;
+$toast-max-width: 420px;
+$toast-font-size: .9375rem;
+$toast-border-radius: $border-radius;
+
+$progress-height: .375rem;
+$progress-bg: $color-surface-muted;
+$progress-bar-bg: $primary;
+$list-group-border-color: $color-border;
+$alert-border-radius: $border-radius;
+
+$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1200px);
+
+// Solo las partes de Bootstrap que usa el foro (pesa menos que el paquete completo).
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/dropdown";
+@import "bootstrap/scss/button-group";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/progress";
+@import "bootstrap/scss/list-group";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/toasts";
+@import "bootstrap/scss/modal";
+@import "bootstrap/scss/spinners";
+@import "bootstrap/scss/placeholders";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+// ---------- 2. Poppins, servida desde el mismo sitio ----------
+@each $weight in 400, 500, 600, 700 {
+  @font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("/fonts/poppins-latin-#{$weight}-normal.woff2") format("woff2");
+  }
+}
+
+:root {
+  --jat-navy: #{$jat-navy};
+  --jat-purple: #{$jat-purple};
+  --jat-blue: #{$jat-blue};
+  --jat-gradient: #{$jat-gradient};
+}
+
+// ---------- 3. Base ----------
+html { scroll-padding-top: 88px; }
+body { -webkit-font-smoothing: antialiased; min-height: 100vh; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em; }
+.icon-fill { fill: currentColor; stroke: none; }
+.btn, .nav-link, .dropdown-item, .badge { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.dropdown-item { justify-content: flex-start; }
+.badge { gap: .35em; }
+.badge .icon { width: 1.1em; height: 1.1em; }
+.btn-primary { box-shadow: 0 4px 14px rgba($jat-purple, .25); }
+.btn-outline-secondary { --bs-btn-color: #{$color-text}; --bs-btn-border-color: #{$color-border}; --bs-btn-hover-bg: #{$color-surface-muted}; --bs-btn-hover-color: #{$color-text}; --bs-btn-hover-border-color: #{$jat-navy-200}; --bs-btn-active-bg: #{$jat-navy-100}; --bs-btn-active-color: #{$color-text}; --bs-btn-active-border-color: #{$jat-navy-200}; background: $white; }
+.btn-link { text-decoration: none; }
+.text-accent { color: $color-accent !important; }
+.text-sky { color: $color-inverse-accent !important; }
+.fw-medium { font-weight: 500 !important; }
+.eyebrow { display: inline-block; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: $color-inverse-accent; }
+.eyebrow-dark { color: $color-accent; }
+.text-inverse-muted { color: $color-inverse-muted !important; }
+.code-text { font-family: $font-family-monospace; font-weight: 600; letter-spacing: .04em; }
+.form-control, .form-select { min-height: 44px; }
+.form-control-code { text-transform: uppercase; font-family: $font-family-monospace; letter-spacing: .08em; }
+.form-control-code::placeholder { text-transform: none; font-family: $font-family-sans-serif; letter-spacing: 0; }
+.optional { font-weight: 400; color: $color-text-muted; font-size: .875em; }
+.spinner-border-sm { --bs-spinner-border-width: .15em; }
+.alert { display: flex; gap: .5rem; align-items: flex-start; }
+.alert .icon { margin-top: .15em; }
+
+// ---------- 4. Barra superior y navegación de celular ----------
+.navbar-jat {
+  background: rgba($white, .94);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid $color-border;
+  &::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: $jat-gradient; }
+  .navbar-brand img { height: 32px; width: auto; }
+  .nav-link { border-radius: 50rem; padding-inline: 1rem !important; }
+  .nav-link[aria-current="page"] { color: $color-accent; background: $color-accent-soft; }
+  .user-toggle { border-radius: 50%; padding: 2px; border: 0; background: none; line-height: 0; }
+  .user-toggle:focus-visible { box-shadow: 0 0 0 .25rem $focus-ring-color; }
+}
+@include media-breakpoint-down(sm) { .navbar-jat .navbar-brand img { height: 28px; } }
+.dropdown-header-user { padding: .5rem 1rem .75rem; line-height: 1.35; }
+
+.bottom-nav {
+  background: rgba($white, .97);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid $color-border;
+  padding-bottom: env(safe-area-inset-bottom);
+  a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .5rem .25rem .4rem; min-height: 56px; font-size: .72rem; font-weight: 500; color: $color-text-muted; text-decoration: none; }
+  a .icon { width: 1.4rem; height: 1.4rem; }
+  a[aria-current="page"] { color: $color-accent; }
+  .bn-publish .icon { width: 2.4rem; height: 2rem; padding: .3rem; border-radius: 50rem; background: $color-accent; color: $white; stroke-width: 2.5; }
+}
+body.has-bottomnav { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+@include media-breakpoint-up(md) { body.has-bottomnav { padding-bottom: 0; } }
+
+.page { padding-block: 1.5rem 3rem; }
+@include media-breakpoint-up(md) { .page { padding-block: 2rem 4rem; } }
+.back-link { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1rem; font-weight: 500; text-decoration: none; color: $color-text-muted; min-height: 32px; }
+.back-link:hover { color: $color-accent; }
+
+// ---------- 5. Avatares ----------
+.avatar {
+  --size: 40px;
+  width: var(--size); height: var(--size); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; overflow: hidden;
+  background: $jat-gradient-soft; color: $color-on-accent-soft;
+  font-weight: 600; font-size: max(12px, calc(var(--size) * .36)); text-decoration: none;
+  box-shadow: inset 0 0 0 2px $white, 0 0 0 1px $color-border;
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+a.avatar:hover { color: $color-on-accent-soft; box-shadow: inset 0 0 0 2px $white, 0 0 0 2px $color-accent; }
+.avatar-sm { --size: 32px; }
+.avatar-lg { --size: 96px; box-shadow: 0 0 0 4px $white, $box-shadow; }
+
+// ---------- 6. Portada del foro y filtros ----------
+.feed-hero {
+  position: relative; overflow: hidden;
+  background: $jat-gradient-night; color: $white; border: 0;
+  h1 { color: $white; font-size: 1.375rem; max-width: 22ch; }
+  h1 em { font-style: normal; color: $color-inverse-accent; }
+  p { color: $color-inverse-muted; max-width: 52ch; }
+  &::before { content: ""; position: absolute; right: -40px; top: -30px; width: 260px; height: 180px; background: url("/brand/jat-isotipo-claro.svg") no-repeat center / contain; opacity: .1; pointer-events: none; }
+  &::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: $jat-gradient; }
+}
+@include media-breakpoint-up(md) { .feed-hero h1 { font-size: 1.875rem; } }
+
+.filters { display: flex; gap: .5rem; overflow-x: auto; padding: 2px 2px .5rem; margin-inline: -2px; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+@include media-breakpoint-up(md) { .filters { flex-wrap: wrap; overflow: visible; } }
+.chip {
+  --bs-btn-padding-y: .4rem;
+  --bs-btn-padding-x: .9rem;
+  --bs-btn-font-size: .875rem;
+  --bs-btn-font-weight: 500;
+  --bs-btn-color: #{$color-text};
+  --bs-btn-bg: #{$white};
+  --bs-btn-border-color: #{$color-border};
+  --bs-btn-hover-color: #{$color-accent};
+  --bs-btn-hover-bg: #{$white};
+  --bs-btn-hover-border-color: #{$jat-purple-300};
+  --bs-btn-active-color: #{$white};
+  --bs-btn-active-bg: #{$color-inverse-bg};
+  --bs-btn-active-border-color: #{$color-inverse-bg};
+  flex: none; white-space: nowrap;
+  &[aria-current="true"], &[aria-pressed="true"] { color: $white; background: $color-inverse-bg; border-color: $color-inverse-bg; }
+  .count { font-size: .75rem; font-weight: 600; color: $color-text-muted; }
+  .count:empty { display: none; }
+  &[aria-current="true"] .count, &[aria-pressed="true"] .count { color: $color-inverse-accent; }
+}
+.search-box .input-group-text { background: $white; border-right: 0; color: $color-text-muted; }
+.search-box .form-control { border-left: 0; padding-left: 0; }
+.search-box .form-control:focus { box-shadow: none; }
+.search-box:focus-within { border-radius: 50rem; box-shadow: 0 0 0 .25rem $focus-ring-color; }
+.search-box:focus-within .input-group-text, .search-box:focus-within .form-control { border-color: $input-focus-border-color; }
+.search-box > * { border-radius: 50rem; }
+.search-box .input-group-text { padding-left: 1rem; }
+
+.sidebar { display: grid; gap: 1rem; }
+@include media-breakpoint-up(lg) { .sidebar { position: sticky; top: 88px; } }
+
+.skeleton { height: 180px; border-radius: $border-radius-lg; background: linear-gradient(90deg, $jat-navy-50 0%, $white 50%, $jat-navy-50 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+// ---------- 7. Publicaciones ----------
+.cat-badge { font-weight: 600; }
+@each $cat in proyecto, emprendimiento, voluntariado, vacante, social {
+  .cat-#{$cat} { background-color: map-get((proyecto: $cat-proyecto-bg, emprendimiento: $cat-emprendimiento-bg, voluntariado: $cat-voluntariado-bg, vacante: $cat-vacante-bg, social: $cat-social-bg), $cat); color: map-get((proyecto: $cat-proyecto-fg, emprendimiento: $cat-emprendimiento-fg, voluntariado: $cat-voluntariado-fg, vacante: $cat-vacante-fg, social: $cat-social-fg), $cat); }
+}
+
+.post-card { transition: box-shadow .2s ease, transform .2s ease; }
+.post-card:hover { box-shadow: $box-shadow !important; }
+.post-author { min-width: 0; line-height: 1.35; }
+.post-author > a { color: $color-heading; font-weight: 600; text-decoration: none; font-size: .9375rem; }
+.post-author > a:hover { color: $color-accent; }
+.post-meta { font-size: .8125rem; color: $color-text-muted; }
+.post-title { font-size: 1.125rem; margin-bottom: .5rem; }
+.post-title a { color: inherit; text-decoration: none; }
+.post-title a:hover { color: $color-accent; }
+.post-detail .post-title { font-size: 1.625rem; }
+@include media-breakpoint-up(md) { .post-detail .post-title { font-size: 2rem; } }
+.post-place { display: inline-flex; align-items: center; gap: .35rem; font-size: .8125rem; color: $color-text-muted; margin-bottom: .5rem; }
+.post-body { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: .75rem; }
+.post-card .post-body { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.status-banner { display: flex; align-items: center; gap: .5rem; }
+
+.images { display: grid; gap: 4px; border-radius: $border-radius; overflow: hidden; margin-block: .75rem; }
+.images > * { display: block; padding: 0; border: 0; background: $jat-navy-50; position: relative; }
+.images img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.images.n1 img { max-height: 520px; height: auto; }
+.images.n2 { grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 9; }
+.images.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; aspect-ratio: 16 / 9; }
+.images.n3 > :first-child { grid-row: span 2; }
+.images.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; aspect-ratio: 4 / 3; }
+.images button { cursor: zoom-in; }
+
+.post-actions { display: flex; align-items: center; gap: .25rem; }
+.action { --bs-btn-color: #{$color-text-muted}; --bs-btn-hover-color: #{$color-accent}; --bs-btn-hover-bg: #{$color-accent-soft}; --bs-btn-active-bg: #{$color-accent-soft}; --bs-btn-active-color: #{$color-on-accent-soft}; --bs-btn-font-weight: 500; --bs-btn-font-size: .875rem; --bs-btn-padding-x: .75rem; border: 0; }
+.action[aria-pressed="true"] { color: $color-on-accent-soft; background: $color-accent-soft; }
+.action[aria-pressed="true"] .icon { fill: $color-accent; stroke: $color-accent; }
+.action.pop .icon { animation: pop .35s ease; }
+@keyframes pop { 50% { transform: scale(1.35); } }
+.btn-more { --bs-btn-color: #{$color-text-muted}; --bs-btn-hover-bg: #{$color-surface-muted}; --bs-btn-padding-x: .5rem; border: 0; }
+.dropdown-item.text-danger:active { color: $white !important; background: $danger; }
+
+.comment-list .comment + .comment { border-top: 1px solid $color-border; }
+.comment-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; font-size: .875rem; }
+.comment-head > a { font-weight: 600; color: $color-heading; text-decoration: none; }
+.comment-body p { white-space: pre-line; overflow-wrap: anywhere; margin: .25rem 0 0; }
+.badge-team { background: $color-accent-soft; color: $color-on-accent-soft; }
+
+// ---------- 8. Publicar ----------
+.cat-option {
+  display: flex; gap: .75rem; align-items: flex-start; height: 100%;
+  padding: .875rem 1rem; border: 1.5px solid $color-border; border-radius: $border-radius; background: $white; cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+  strong { display: block; font-size: .9375rem; }
+  small { display: block; color: $color-text-muted; line-height: 1.35; }
+  &:hover { border-color: $jat-purple-300; }
+}
+.btn-check:checked + .cat-option { border-color: $color-accent; background: $jat-purple-50; box-shadow: 0 0 0 1px $color-accent; }
+.btn-check:focus-visible + .cat-option { box-shadow: 0 0 0 .25rem $focus-ring-color; }
+.cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: $border-radius-sm; flex: none; }
+
+.dropzone {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .25rem; text-align: center;
+  padding: 1.5rem 1rem; border: 2px dashed $jat-purple-300; border-radius: $border-radius-lg; background: $jat-purple-50; color: $color-text-muted; cursor: pointer;
+  > .icon { width: 2rem; height: 2rem; color: $color-accent; }
+  strong { color: $color-accent; }
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  &.drag, &:hover { background: $jat-purple-100; border-color: $color-accent; }
+  &:focus-within { box-shadow: 0 0 0 .25rem $focus-ring-color; }
+}
+.previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+.preview { position: relative; aspect-ratio: 1; border-radius: $border-radius; overflow: hidden; background: $jat-navy-50; }
+.preview img { width: 100%; height: 100%; object-fit: cover; }
+.preview button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 0; background: rgba($jat-navy-900, .75); color: $white; display: flex; align-items: center; justify-content: center; }
+
+// ---------- 9. Perfil ----------
+.profile-cover { height: 120px; background: $jat-gradient-diagonal; position: relative; }
+.profile-cover::after { content: ""; position: absolute; right: 16px; top: 14px; width: 120px; height: 90px; background: url("/brand/jat-isotipo-claro.svg") no-repeat center / contain; opacity: .35; }
+.profile-row { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; margin-top: -48px; }
+.profile-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: $color-text-muted; font-size: .875rem; }
+.profile-meta > span { display: inline-flex; align-items: center; gap: .35rem; }
+.profile-bio { white-space: pre-line; }
+.stat strong { display: block; font-size: 1.5rem; line-height: 1.1; color: $color-heading; }
+.stat span { font-size: .8125rem; color: $color-text-muted; }
+
+// ---------- 10. Entrar y registrarse ----------
+.landing { min-height: 100vh; }
+.landing-hero {
+  position: relative; overflow: hidden; background: $jat-gradient-night; color: $white;
+  .deco { position: absolute; right: -120px; bottom: -60px; width: 520px; opacity: .08; pointer-events: none; }
+  .logo { height: 44px; width: auto; }
+  h1 { color: $white; font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem); font-weight: 700; }
+  h1 em { font-style: normal; color: $color-inverse-accent; }
+  p { color: $color-inverse-muted; font-size: 1.0625rem; }
+  &::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: $jat-gradient; }
+}
+@include media-breakpoint-up(lg) { .landing-hero::after { inset: 0 0 0 auto; width: 6px; height: auto; } }
+.landing-cats .badge { font-size: .8125rem; }
+.auth-card { max-width: 460px; }
+.auth-tabs { background: $color-surface-muted; border-radius: 50rem; padding: 4px; }
+.auth-tabs .nav-link { border-radius: 50rem; color: $color-text-muted; font-weight: 600; min-height: 40px; }
+.auth-tabs .nav-link[aria-current="page"] { background: $white; color: $color-heading; box-shadow: $box-shadow-sm; }
+.steps { display: flex; gap: .5rem; }
+.steps span { flex: 1; height: 4px; border-radius: 4px; background: $color-border; }
+.steps .on { background: $jat-gradient; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.segmented .btn { --bs-btn-border-color: #{$color-border-strong}; --bs-btn-color: #{$color-text}; --bs-btn-font-weight: 500; min-height: 44px; border-radius: $border-radius !important; }
+.segmented .btn-check:checked + .btn { background: $jat-purple-50; color: $color-on-accent-soft; border-color: $color-accent; box-shadow: 0 0 0 1px $color-accent; }
+
+// ---------- 11. Panel del equipo ----------
+.admin-tabs { gap: .25rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid $color-border; }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tabs .nav-link { white-space: nowrap; color: $color-text-muted; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: .75rem 1rem; }
+.admin-tabs .nav-link:hover { color: $color-accent; }
+.admin-tabs .nav-link[aria-current="page"] { color: $color-accent; border-bottom-color: $color-accent; }
+.kpi strong { display: block; font-size: 2rem; line-height: 1.1; color: $color-heading; }
+.kpi span { font-size: .875rem; color: $color-text-muted; }
+.kpi::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 4px; background: $jat-gradient; margin-bottom: .75rem; }
+.row-title { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 600; color: $color-heading; }
+.row-title > a { color: inherit; text-decoration: none; }
+.row-title > a:hover { color: $color-accent; text-decoration: underline; }
+.row-sub { font-size: .8125rem; color: $color-text-muted; overflow-wrap: anywhere; }
+.report-quote { margin: .5rem 0 0; padding: .5rem .75rem; border-left: 3px solid $jat-purple-300; background: $color-surface-muted; border-radius: 0 $border-radius-sm $border-radius-sm 0; font-size: .875rem; }
+.usage { width: 160px; max-width: 100%; }
+.usage .progress-bar { background: $jat-gradient; }
+
+// ---------- 12. Ventanas y avisos ----------
+.modal-title { font-size: 1.25rem; }
+.rules { padding-left: 1.25rem; display: grid; gap: .5rem; }
+.secret { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border-radius: $border-radius; background: $color-surface-muted; font-size: 1.125rem; }
+.lightbox .modal-content { background: transparent; box-shadow: none; }
+.lightbox img { max-height: 85vh; width: auto; margin-inline: auto; display: block; border-radius: $border-radius; }
+.lightbox .btn-close-light { position: absolute; top: -.5rem; right: 0; }
+.toast-container { z-index: 1090; }
+.toast .icon { color: $color-inverse-accent; }
+.toast.text-bg-danger .icon { color: $white; }
+body.has-bottomnav .toast-container { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+@include media-breakpoint-up(md) { body.has-bottomnav .toast-container { bottom: 0 !important; } }
+
+// ---------- 13. Celulares ----------
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba($jat-purple, .1); }
+@supports (min-height: 100svh) { body, .landing { min-height: 100svh; } }
+@media (pointer: coarse) {
+  .btn, .chip, .nav-link, .dropdown-item, .back-link, .navbar-brand { min-height: 44px; }
+  .btn-more, .user-toggle { min-width: 44px; min-height: 44px; }
+  .form-check { min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+  .form-check .form-check-input { margin-top: 0; }
+  .post-author > a, .comment-head > a, .row-title > a { padding-block: 10px; }
+}
+@include media-breakpoint-down(sm) {
+  .landing-hero .logo { height: 34px; margin-bottom: 1.25rem !important; }
+  .landing-hero h1 { font-size: 1.75rem; }
+  .landing-hero p { font-size: .875rem; }
+  .landing-cats { display: none !important; }
+  .feed-hero p { display: none; }
+  .feed-hero::before { width: 180px; height: 120px; right: -30px; top: -20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .action.pop .icon { animation: none; }
+}
+
+// ---------- 14. Utilidades propias ----------
+.min-w-0 { min-width: 0; }
+.hero-inner { max-width: 560px; width: 100%; }
+// Opciones tipo botón (btn-check): la casilla real, invisible, cubre su etiqueta.
+// Así un toque o un clic la activa directamente, y el foco de teclado sigue funcionando.
+.choice { position: relative; height: 100%; }
+.choice > .btn-check { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; clip: auto; pointer-events: auto; z-index: 1; cursor: pointer; }
+.choice > .btn-check:hover + .cat-option { border-color: $jat-purple-300; }
+.segmented .choice > .btn-check:hover + .btn { background: $color-surface-muted; }
+.segmented .btn { width: 100%; }
+@media (pointer: coarse) {
+  .auth-tabs .nav-link { min-height: 44px; }
+  .btn-close { width: 44px; height: 44px; padding: 0; }
+  .toast .btn-close { margin-block: -.25rem !important; }
+}

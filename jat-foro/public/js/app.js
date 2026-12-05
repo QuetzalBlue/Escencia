@@ -72,27 +72,27 @@ function renderChrome() {
   document.body.classList.toggle('has-bottomnav', !isLanding);
   if (isLanding) return;
   const cur = (test) => (test ? 'page' : 'false');
+  const isAdmin = me.role === 'admin';
   mount(
     topbar,
-    html`<div class="container topbar-inner">
-      <a class="brand-link" href="#/" aria-label="Jóvenes Atiempo, ir al inicio"><img src="/brand/jat-logo.svg" alt="Jóvenes Atiempo" width="240" height="34"></a>
-      <nav class="topnav" aria-label="Principal">
-        <a href="#/" aria-current="${cur(path === '/')}">${icon('home')}Inicio</a>
-        ${me.role === 'admin' ? html`<a href="#/admin" aria-current="${cur(path.startsWith('/admin'))}">${icon('shield')}Panel</a>` : ''}
-      </nav>
-      <div class="topbar-actions">
-        <a class="btn btn-primary btn-sm btn-publish" href="#/publicar">${icon('plus')}Publicar</a>
-        <details class="menu" id="user-menu">
-          <summary aria-label="Menú de tu cuenta">${avatar(me, 'sm', { link: false })}</summary>
-          <div class="menu-panel">
-            <div class="menu-head"><strong>${me.name}</strong><span class="muted">${me.email}</span></div>
-            <a href="#/u/${me.id}">${icon('user')}Mi perfil</a>
-            <a href="#/perfil">${icon('edit')}Editar perfil</a>
-            ${me.role === 'admin' ? html`<a href="#/admin">${icon('shield')}Panel del equipo</a>` : ''}
-            <hr>
-            <button type="button" data-logout>${icon('logout')}Cerrar sesión</button>
-          </div>
-        </details>
+    html`<div class="container gap-2">
+      <a class="navbar-brand me-auto me-md-4 py-0 d-flex align-items-center" href="#/" aria-label="Jóvenes Atiempo, ir al inicio"><img src="/brand/jat-logo.svg" alt="Jóvenes Atiempo" width="226" height="32"></a>
+      <ul class="navbar-nav me-auto d-none d-md-flex gap-1" aria-label="Principal">
+        <li class="nav-item"><a class="nav-link" href="#/" aria-current="${cur(path === '/')}">${icon('home')}Inicio</a></li>
+        ${isAdmin ? html`<li class="nav-item"><a class="nav-link" href="#/admin" aria-current="${cur(path.startsWith('/admin'))}">${icon('shield')}Panel</a></li>` : ''}
+      </ul>
+      <a class="btn btn-primary btn-sm d-none d-md-inline-flex" href="#/publicar">${icon('plus')}Publicar</a>
+      <div class="dropdown">
+        <button class="user-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de tu cuenta">${avatar(me, '', { link: false })}</button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li class="dropdown-header-user"><strong class="d-block text-body">${me.name}</strong><span class="small text-body-secondary">${me.email}</span></li>
+          <li><hr class="dropdown-divider mt-0"></li>
+          <li><a class="dropdown-item" href="#/u/${me.id}">${icon('user')}Mi perfil</a></li>
+          <li><a class="dropdown-item" href="#/perfil">${icon('edit')}Editar perfil</a></li>
+          ${isAdmin ? html`<li><a class="dropdown-item" href="#/admin">${icon('shield')}Panel del equipo</a></li>` : ''}
+          <li><hr class="dropdown-divider"></li>
+          <li><button type="button" class="dropdown-item" data-logout>${icon('logout')}Cerrar sesión</button></li>
+        </ul>
       </div>
     </div>`,
   );
@@ -101,13 +101,12 @@ function renderChrome() {
     html`<a href="#/" aria-current="${cur(path === '/')}">${icon('home')}Inicio</a>
       <a class="bn-publish" href="#/publicar" aria-current="${cur(path === '/publicar')}">${icon('plus')}Publicar</a>
       <a href="#/u/${me.id}" aria-current="${cur(path === `/u/${me.id}` || path === '/perfil')}">${icon('user')}Perfil</a>
-      ${me.role === 'admin' ? html`<a href="#/admin" aria-current="${cur(path.startsWith('/admin'))}">${icon('shield')}Panel</a>` : ''}`,
+      ${isAdmin ? html`<a href="#/admin" aria-current="${cur(path.startsWith('/admin'))}">${icon('shield')}Panel</a>` : ''}`,
   );
 }
 
 async function route() {
   closeDialog();
-  $$details().forEach((d) => d.removeAttribute('open'));
   const { path, query } = parseHash();
   const match = ROUTES.map(([re, name, access]) => ({ m: path.match(re), name, access })).find((r) => r.m);
   if (!match) return navigate('#/');
@@ -152,20 +151,8 @@ async function route() {
   if (!samePage) main.focus({ preventScroll: true });
 }
 
-const $$details = () => [...document.querySelectorAll('details.menu[open]')];
-
-// Cierra menús al hacer clic fuera o con Escape.
 document.addEventListener('click', (e) => {
-  for (const d of $$details()) if (!d.contains(e.target)) d.removeAttribute('open');
   if (e.target.closest('[data-logout]')) logout();
-  if (e.target.closest('.menu-panel a')) e.target.closest('details')?.removeAttribute('open');
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  for (const d of $$details()) {
-    d.removeAttribute('open');
-    d.querySelector('summary')?.focus();
-  }
 });
 
 setUnauthorizedHandler(() => {

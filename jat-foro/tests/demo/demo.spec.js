@@ -19,7 +19,7 @@ async function quickLogin(page, label) {
 }
 
 async function logout(page) {
-  await page.locator('summary[aria-label="Menú de tu cuenta"]').click();
+  await page.getByRole('button', { name: 'Menú de tu cuenta' }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page.locator('#login-form')).toBeVisible();
 }
@@ -89,7 +89,7 @@ test('estudiante: filtra, reacciona, comenta, publica con foto y reporta', async
   await go(page, '#/p/5');
   await expect(page.getByRole('heading', { level: 1, name: /banquetas/ })).toBeVisible();
   for (const expected of ['revisará tu reporte', 'Ya reportaste esto']) {
-    await page.locator('.post-detail summary[aria-label="Más opciones"]').click();
+    await page.locator('.post-detail button[aria-label="Más opciones"]').click();
     await page.getByRole('button', { name: 'Reportar' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Spam o publicidad engañosa').check();
@@ -203,7 +203,7 @@ test('en celular: accesos a la vista, botones de 44 px e ícono para la pantalla
 
   await quickLogin(page, 'Entrar como estudiante');
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll('.topbar a, .topbar summary, .chip, .bottomnav a, .post-card .action, .post-card .btn')]
+    [...document.querySelectorAll('#topbar a, #topbar button, .chip, #bottomnav a, .post-card .action, .post-card .btn')]
       .map((el) => [el.getAttribute('aria-label') || el.textContent.trim(), el.getBoundingClientRect()])
       .filter(([, r]) => r.width > 0 && r.height < 44)
       .map(([name, r]) => `${name} (${Math.round(r.height)} px)`),

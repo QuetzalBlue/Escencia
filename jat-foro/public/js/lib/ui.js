@@ -24,7 +24,7 @@ export const RULES = [
 export function catBadge(id) {
   const c = catById[id];
   if (!c) return '';
-  return html`<span class="cat-badge cat-${c.id}">${icon(c.id)}${c.label}</span>`;
+  return html`<span class="badge rounded-pill cat-badge cat-${c.id}">${icon(c.id)}${c.label}</span>`;
 }
 
 const rtf = new Intl.RelativeTimeFormat('es-MX', { numeric: 'auto' });
@@ -67,48 +67,95 @@ export function userMeta(u) {
   return [u.school, LEVELS[u.level]].filter(Boolean).join(' · ');
 }
 
+// Bootstrap (menús, ventanas y avisos) se carga antes que la app: /vendor/bootstrap.bundle.min.js
+const bs = () => window.bootstrap;
+
 // ---------- Avisos ----------
 export function toast(message, { type = 'success', timeout = 3500 } = {}) {
-  const box = $('#toasts');
   const el = document.createElement('div');
-  el.className = `toast ${type}`;
+  el.className = `toast align-items-center border-0 ${type === 'error' ? 'text-bg-danger' : ''}`;
   el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  mount(el, html`${icon(type === 'error' ? 'x' : 'check')}<span>${message}</span>`);
-  box.append(el);
-  setTimeout(() => el.remove(), timeout);
+  el.setAttribute('aria-atomic', 'true');
+  mount(
+    el,
+    html`<div class="d-flex"><div class="toast-body d-flex align-items-center gap-2">${icon(type === 'error' ? 'x' : 'check')}<span>${message}</span></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar aviso"></button></div>`,
+  );
+  $('#toasts').append(el);
+  el.addEventListener('hidden.bs.toast', () => el.remove());
+  bs().Toast.getOrCreateInstance(el, { delay: timeout }).show();
 }
 
 export function errorAlert(message) {
-  return html`<div class="alert alert-error" role="alert">${icon('x')}<span>${message}</span></div>`;
+  return html`<div class="alert alert-danger" role="alert">${icon('x')}<span>${message}</span></div>`;
 }
 
-// ---------- Diálogos ----------
-function openDialog(content, { className = '' } = {}) {
-  const dlg = $('#dialog');
-  dlg.className = className;
-  mount(dlg, content);
-  dlg.showModal();
-  return dlg;
+// ---------- Ventanas (modales de Bootstrap) ----------
+let dialogSeq = 0;
+
+/**
+ * Abre una ventana. `body(id)` recibe el id del título para aria-labelledby.
+ * Al cerrarse se destruye y se devuelve el foco a donde estaba.
+ */
+function openDialog(body, { size = '', className = '', onHidden } = {}) {
+  const titleId = `dlg-title-${++dialogSeq}`;
+  const el = document.createElement('div');
+  el.className = `modal fade ${className}`;
+  el.tabIndex = -1;
+  el.setAttribute('aria-labelledby', titleId);
+  mount(el, html`<div class="modal-dialog modal-dialog-centered ${size}"><div class="modal-content">${body(titleId)}</div></div>`);
+  document.body.append(el);
+  const opener = document.activeElement;
+  const modal = new (bs().Modal)(el);
+  // Bootstrap ignora hide() mientras la ventana todavía se está abriendo: si alguien
+  // responde muy rápido, se cierra en cuanto termina de abrir (no se pierde el clic).
+  let shown = false;
+  el.addEventListener('shown.bs.modal', () => (shown = true), { once: true });
+  const close = () => (shown ? modal.hide() : el.addEventListener('shown.bs.modal', () => modal.hide(), { once: true }));
+  el.addEventListener('click', (e) => {
+    if (!shown && e.target.closest('[data-bs-dismiss="modal"]')) close();
+  });
+  el.addEventListener(
+    'hidden.bs.modal',
+    () => {
+      modal.dispose();
+      el.remove();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      onHidden?.();
+    },
+    { once: true },
+  );
+  modal.show();
+  return { el, close };
 }
 
+/** Cierra cualquier ventana abierta (al cambiar de pantalla). */
 export function closeDialog() {
-  const dlg = $('#dialog');
-  if (dlg.open) dlg.close();
+  for (const el of document.querySelectorAll('.modal.show')) bs()?.Modal.getInstance(el)?.hide();
 }
+
+const header = (titleId, title) => html`<div class="modal-header pb-0">
+  <h2 class="modal-title" id="${titleId}">${title}</h2>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>`;
 
 /** Confirmación accesible. Devuelve true/false. */
 export function confirmDialog({ title, message, confirm = 'Confirmar', danger = false }) {
   return new Promise((resolve) => {
-    const dlg = openDialog(html`
-      <form method="dialog" class="dialog-body">
-        <h2>${title}</h2>
-        ${message ? html`<p>${message}</p>` : ''}
-        <div class="dialog-actions">
-          <button class="btn btn-ghost" value="cancel">Cancelar</button>
-          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" value="ok">${confirm}</button>
-        </div>
-      </form>`);
-    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+    let ok = false;
+    const { el, close } = openDialog(
+      (id) => html`${header(id, title)}
+        ${message ? html`<div class="modal-body"><p class="mb-0 text-body-secondary">${message}</p></div>` : ''}
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok>${confirm}</button>
+        </div>`,
+      { onHidden: () => resolve(ok) },
+    );
+    el.querySelector('[data-ok]').addEventListener('click', () => {
+      ok = true;
+      close();
+    });
   });
 }
 
@@ -117,75 +164,81 @@ const REPORT_REASONS = ['Contenido inapropiado u ofensivo', 'Acoso o bullying', 
 /** Pide el motivo de un reporte. Devuelve el texto o null. */
 export function reportDialog(what = 'esta publicación') {
   return new Promise((resolve) => {
-    const dlg = openDialog(html`
-      <form method="dialog" class="dialog-body" id="report-form">
-        <h2>Reportar ${what}</h2>
-        <p class="muted">Tu reporte es anónimo para la otra persona. El equipo de Jóvenes Atiempo lo revisará.</p>
-        <fieldset class="form">
-          <legend class="sr-only">Motivo</legend>
-          ${REPORT_REASONS.map(
-            (r, i) => html`<label class="check"><input type="radio" name="reason" value="${r}" ${raw(i === 0 ? 'checked' : '')}>${r}</label>`,
-          )}
-          <label class="check"><input type="radio" name="reason" value="otro">Otro motivo</label>
-          <textarea class="textarea" name="other" rows="2" maxlength="300" placeholder="Cuéntanos qué pasa" aria-label="Otro motivo" hidden></textarea>
-        </fieldset>
-        <div class="dialog-actions">
-          <button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button>
-          <button class="btn btn-primary" value="ok">Enviar reporte</button>
+    let reason = null;
+    const { el, close } = openDialog(
+      (id) => html`<form id="report-form" novalidate>
+        ${header(id, html`Reportar ${what}`)}
+        <div class="modal-body">
+          <p class="text-body-secondary">Tu reporte es anónimo para la otra persona. El equipo de Jóvenes Atiempo lo revisará.</p>
+          <fieldset>
+            <legend class="visually-hidden">Motivo</legend>
+            ${REPORT_REASONS.map(
+              (r, i) => html`<div class="form-check"><input class="form-check-input" type="radio" name="reason" id="rr-${i}" value="${r}" ${raw(i === 0 ? 'checked' : '')}><label class="form-check-label" for="rr-${i}">${r}</label></div>`,
+            )}
+            <div class="form-check"><input class="form-check-input" type="radio" name="reason" id="rr-otro" value="otro"><label class="form-check-label" for="rr-otro">Otro motivo</label></div>
+            <textarea class="form-control mt-2" name="other" rows="2" maxlength="300" placeholder="Cuéntanos qué pasa" aria-label="Otro motivo" hidden></textarea>
+          </fieldset>
         </div>
-      </form>`);
-    const form = $('#report-form', dlg);
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Enviar reporte</button>
+        </div>
+      </form>`,
+      { onHidden: () => resolve(reason) },
+    );
+    const form = $('#report-form', el);
     form.addEventListener('change', () => {
       const other = form.elements.other;
       other.hidden = form.elements.reason.value !== 'otro';
-      other.required = !other.hidden;
+      other.classList.remove('is-invalid');
       if (!other.hidden) other.focus();
     });
-    dlg.addEventListener(
-      'close',
-      () => {
-        if (dlg.returnValue !== 'ok') return resolve(null);
-        const reason = form.elements.reason.value === 'otro' ? form.elements.other.value.trim() : form.elements.reason.value;
-        resolve(reason || null);
-      },
-      { once: true },
-    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = form.elements.reason.value === 'otro' ? form.elements.other.value.trim() : form.elements.reason.value;
+      if (!value) {
+        form.elements.other.classList.add('is-invalid');
+        form.elements.other.focus();
+        return;
+      }
+      reason = value;
+      close();
+    });
   });
 }
 
 /** Muestra un dato para copiar (p. ej. una contraseña temporal). */
 export function secretDialog({ title, message, secret }) {
-  const dlg = openDialog(html`
-    <form method="dialog" class="dialog-body">
-      <h2>${title}</h2>
-      <p>${message}</p>
-      <div class="secret"><code class="code-text">${secret}</code>
-        <button type="button" class="btn btn-secondary btn-sm" data-copy>${icon('copy')}Copiar</button></div>
-      <div class="dialog-actions"><button class="btn btn-primary" value="ok">Listo</button></div>
-    </form>`);
-  dlg.querySelector('[data-copy]').addEventListener('click', async () => {
+  const { el } = openDialog(
+    (id) => html`${header(id, title)}
+      <div class="modal-body">
+        <p>${message}</p>
+        <div class="secret"><code class="code-text text-body">${secret}</code>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-copy>${icon('copy')}Copiar</button></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button></div>`,
+  );
+  el.querySelector('[data-copy]').addEventListener('click', async () => {
     await copyText(secret);
     toast('Copiado.');
   });
 }
 
 export function rulesDialog() {
-  openDialog(html`
-    <form method="dialog" class="dialog-body">
-      <h2>Normas de la comunidad</h2>
-      <ol class="rules">${RULES.map((r) => html`<li>${r}</li>`)}</ol>
-      <div class="dialog-actions"><button class="btn btn-primary" value="ok">Entendido</button></div>
-    </form>`);
+  openDialog(
+    (id) => html`${header(id, 'Normas de la comunidad')}
+      <div class="modal-body"><ol class="rules mb-0">${RULES.map((r) => html`<li>${r}</li>`)}</ol></div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>`,
+  );
 }
 
 export function lightbox(src, alt) {
-  const dlg = openDialog(
-    html`<img src="${src}" alt="${alt}"><form method="dialog"><button class="btn btn-icon btn-secondary" aria-label="Cerrar imagen">${icon('x')}</button></form>`,
-    { className: 'lightbox' },
+  openDialog(
+    (id) => html`<h2 class="visually-hidden" id="${id}">${alt}</h2>
+      <button type="button" class="btn-close btn-close-white btn-close-light" data-bs-dismiss="modal" aria-label="Cerrar imagen"></button>
+      <img src="${src}" alt="${alt}" class="mt-4">`,
+    { size: 'modal-xl', className: 'lightbox' },
   );
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) dlg.close();
-  }, { once: true });
 }
 
 export async function copyText(text) {
@@ -195,7 +248,7 @@ export async function copyText(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
-    ta.className = 'sr-only';
+    ta.className = 'visually-hidden';
     document.body.append(ta);
     ta.select();
     document.execCommand('copy');
@@ -208,7 +261,7 @@ export async function withBusy(btn, label, fn) {
   const original = btn.innerHTML;
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
-  btn.innerHTML = `<span class="spinner" aria-hidden="true"></span>${esc(label)}`;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>${esc(label)}`;
   try {
     return await fn();
   } finally {

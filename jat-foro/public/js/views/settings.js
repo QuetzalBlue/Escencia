@@ -6,56 +6,58 @@ import { avatar, errorAlert, toast, withBusy } from '../lib/ui.js';
 export function settingsView(main, { me, setMe, logout }) {
   document.title = 'Editar perfil · Jóvenes Atiempo';
   const levelOption = (value, label) =>
-    html`<label><input type="radio" name="level" value="${value}" ${me.level === value ? html`checked` : ''}><span>${label}</span></label>`;
+    html`<div class="choice"><input class="btn-check" type="radio" name="level" id="pl-${value}" value="${value}" ${me.level === value ? html`checked` : ''}><label class="btn btn-outline-secondary" for="pl-${value}">${label}</label></div>`;
 
+  const field = (id, label, input, extra = '') => html`<div class="mb-3"><label class="form-label" for="${id}">${label}</label>${input}${extra}</div>`;
   mount(
     main,
     html`<div class="container page">
-      <div class="settings-grid">
-        <a class="back-link" href="#/u/${me.id}">${icon('arrowLeft')}Ver mi perfil</a>
-        <section class="card card-pad" aria-labelledby="s-photo">
-          <h1 id="s-photo">Editar perfil</h1>
-          <div class="avatar-edit">
-            <span id="avatar-holder">${avatar(me, 'lg', { link: false })}</span>
-            <div>
-              <label class="btn btn-outline btn-sm" for="avatar-input">${icon('camera')}Cambiar foto</label>
-              <input class="sr-only" type="file" id="avatar-input" accept="image/*">
-              <p class="hint muted">Una foto cuadrada se ve mejor.</p>
+      <div class="row justify-content-center"><div class="col-lg-8 d-grid gap-4">
+        <div>
+          <a class="back-link" href="#/u/${me.id}">${icon('arrowLeft')}Ver mi perfil</a>
+          <section class="card shadow-sm" aria-labelledby="s-photo"><div class="card-body p-4">
+            <h1 class="h3 mb-3" id="s-photo">Editar perfil</h1>
+            <div class="d-flex align-items-center gap-4">
+              <span id="avatar-holder">${avatar(me, 'lg', { link: false })}</span>
+              <div>
+                <label class="btn btn-outline-secondary btn-sm" for="avatar-input">${icon('camera')}Cambiar foto</label>
+                <input class="visually-hidden" type="file" id="avatar-input" accept="image/*">
+                <p class="form-text mb-0">Una foto cuadrada se ve mejor.</p>
+              </div>
             </div>
-          </div>
-        </section>
-        <section class="card card-pad" aria-labelledby="s-data">
-          <h2 id="s-data">Tus datos</h2>
-          <form class="form" id="profile-form" novalidate>
+          </div></section>
+        </div>
+        <section class="card shadow-sm" aria-labelledby="s-data"><div class="card-body p-4">
+          <h2 class="h5 mb-3" id="s-data">Tus datos</h2>
+          <form id="profile-form" novalidate>
             <div id="profile-error"></div>
-            <div class="field"><label for="p-name">Nombre completo</label><input class="input" id="p-name" name="name" maxlength="80" value="${me.name}" required></div>
+            ${field('p-name', 'Nombre completo', html`<input class="form-control" id="p-name" name="name" maxlength="80" value="${me.name}" required>`)}
             ${me.level === 'equipo'
               ? ''
-              : html`<fieldset class="field"><legend class="label">Nivel</legend><div class="segmented">${levelOption('prepa', 'Preparatoria')}${levelOption('universidad', 'Universidad')}</div></fieldset>`}
-            <div class="field"><label for="p-school">Escuela</label><input class="input" id="p-school" name="school" maxlength="120" value="${me.school}" required></div>
-            <div class="field"><label for="p-city">Ciudad <span class="optional">(opcional)</span></label><input class="input" id="p-city" name="city" maxlength="80" value="${me.city}"></div>
-            <div class="field">
-              <label for="p-bio">Sobre ti <span class="optional">(opcional)</span></label>
-              <textarea class="textarea" id="p-bio" name="bio" maxlength="400" rows="3" placeholder="¿Qué causas te mueven? ¿En qué proyectos participas?">${me.bio}</textarea>
+              : html`<fieldset class="mb-3"><legend class="form-label fs-6">Nivel</legend><div class="segmented">${levelOption('prepa', 'Preparatoria')}${levelOption('universidad', 'Universidad')}</div></fieldset>`}
+            <div class="row g-3 mb-3">
+              <div class="col-md-7"><label class="form-label" for="p-school">Escuela</label><input class="form-control" id="p-school" name="school" maxlength="120" value="${me.school}" required></div>
+              <div class="col-md-5"><label class="form-label" for="p-city">Ciudad <span class="optional">(opcional)</span></label><input class="form-control" id="p-city" name="city" maxlength="80" value="${me.city}"></div>
             </div>
-            <div class="field"><span class="label">Correo</span><span class="muted">${me.email}</span></div>
-            <div class="form-actions"><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
+            ${field('p-bio', html`Sobre ti <span class="optional">(opcional)</span>`, html`<textarea class="form-control" id="p-bio" name="bio" maxlength="400" rows="3" placeholder="¿Qué causas te mueven? ¿En qué proyectos participas?">${me.bio}</textarea>`)}
+            <div class="mb-4"><span class="form-label d-block">Correo</span><span class="text-body-secondary">${me.email}</span></div>
+            <div class="text-end"><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
           </form>
-        </section>
-        <section class="card card-pad" aria-labelledby="s-pass">
-          <h2 id="s-pass">Contraseña</h2>
-          <form class="form" id="password-form" novalidate>
+        </div></section>
+        <section class="card shadow-sm" aria-labelledby="s-pass"><div class="card-body p-4">
+          <h2 class="h5 mb-3" id="s-pass">Contraseña</h2>
+          <form id="password-form" novalidate>
             <div id="password-error"></div>
-            <div class="field"><label for="pw-current">Contraseña actual</label><input class="input" id="pw-current" name="current" type="password" autocomplete="current-password" required></div>
-            <div class="field"><label for="pw-next">Nueva contraseña</label><input class="input" id="pw-next" name="next" type="password" autocomplete="new-password" minlength="8" required><span class="hint">Mínimo 8 caracteres. Se cerrará tu sesión en otros dispositivos.</span></div>
-            <div class="form-actions"><button class="btn btn-outline" type="submit">Cambiar contraseña</button></div>
+            ${field('pw-current', 'Contraseña actual', html`<input class="form-control" id="pw-current" name="current" type="password" autocomplete="current-password" required>`)}
+            ${field('pw-next', 'Nueva contraseña', html`<input class="form-control" id="pw-next" name="next" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-next-hint">`, html`<div class="form-text" id="pw-next-hint">Mínimo 8 caracteres. Se cerrará tu sesión en otros dispositivos.</div>`)}
+            <div class="text-end"><button class="btn btn-outline-secondary" type="submit">Cambiar contraseña</button></div>
           </form>
-        </section>
-        <section class="card card-pad">
-          <h2>Sesión</h2>
-          <button class="btn btn-outline" type="button" id="logout-btn">${icon('logout')}Cerrar sesión</button>
-        </section>
-      </div>
+        </div></section>
+        <section class="card shadow-sm" aria-labelledby="s-session"><div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div><h2 class="h5 mb-1" id="s-session">Sesión</h2><p class="small text-body-secondary mb-0">Sal del foro en este dispositivo.</p></div>
+          <button class="btn btn-outline-danger" type="button" id="logout-btn">${icon('logout')}Cerrar sesión</button>
+        </div></section>
+      </div></div>
     </div>`,
   );
 
